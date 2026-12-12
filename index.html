@@ -1,0 +1,2789 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>받을돈 MVP v3.2 · 보낸 돈이 들어올 때까지</title>
+<style>
+:root{
+  --bg:#f3f5f8; --card:#fff; --ink:#172033; --muted:#687386; --line:#e6ebf3;
+  --blue:#2864dc; --blue2:#1b4bb8; --weak:#edf2fa; --dark:#101827;
+  --red:#b3261e; --redbg:#fff0f0; --amber:#8a5a00; --amberbg:#fff6e0;
+  --green:#0a7d55; --greenbg:#e8f7f0; --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Arial,sans-serif;
+  font-size:15px;line-height:1.45;
+  -webkit-text-size-adjust:100%;
+}
+body.noscroll{overflow:hidden}
+[hidden]{display:none!important}
+header{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,#101827,#16233a);color:#fff;
+  padding:13px 16px calc(13px + env(safe-area-inset-top,0px)) 16px;
+  padding-top:calc(13px + env(safe-area-inset-top,0px));
+}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.4px}
+.brand span{color:#91b4ff}
+.brand-sub{font-size:11px;color:#bdc8d9;margin-top:3px}
+.head-date{margin-left:auto;font-size:11px;color:#bdc8d9;background:rgba(255,255,255,.08);padding:5px 9px;border-radius:20px;white-space:nowrap}
+main{max-width:700px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom,0px))}
+h2{font-size:17px;margin:18px 2px 8px;letter-spacing:-.3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0;box-shadow:0 1px 2px rgba(16,24,39,.04)}
+.muted{color:var(--muted);font-size:12px}
+.total{font-size:36px;font-weight:800;letter-spacing:-1px;margin:2px 0 2px;line-height:1.15}
+.hero-label{font-size:12px;color:var(--muted);font-weight:700}
+.hero-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.stat{min-width:0}
+.stat-k{font-size:11px;color:var(--muted);font-weight:700}
+.stat-v{font-size:14px;font-weight:800;margin-top:1px;white-space:nowrap}
+.stat-s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.btn{
+  min-height:44px;border:0;border-radius:11px;padding:0 16px;font:inherit;font-size:14px;font-weight:700;
+  cursor:pointer;background:var(--weak);color:#243047;display:inline-flex;align-items:center;justify-content:center;
+  text-align:center;line-height:1.25;
+}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:active{background:var(--blue2)}
+.btn.light{background:var(--weak);color:#243047}
+.btn.danger{background:#fdeceb;color:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.wide{width:100%;margin-top:10px}
+.linkbtn{background:none;border:0;color:var(--blue);font:inherit;font-size:13px;font-weight:700;padding:12px 4px;min-height:44px;cursor:pointer}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 2px 2px}
+.sechead h2{margin:0}
+.footnote{color:#8b95a6;font-size:11px;text-align:center;margin:18px 6px 0;line-height:1.6}
+.job{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(16,24,39,.04)}
+.jobtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.jobwho{min-width:0}
+.client{font-size:15.5px;letter-spacing:-.2px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site{font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jobamt{text-align:right;flex:none}
+.money{font-weight:800;font-size:16px;white-space:nowrap;letter-spacing:-.3px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:11px;font-weight:700;background:#eef2f9;color:#4a5a75;white-space:nowrap}
+.tag.red{background:var(--redbg);color:var(--red)}
+.tag.amber{background:var(--amberbg);color:var(--amber)}
+.tag.blue{background:#e6efff;color:#1c4bb0}
+.tag.green{background:var(--greenbg);color:var(--green)}
+.tag.over{background:#fff0d6;color:#8a4b00;border:1px solid #f3d29a}
+.meta{font-size:11.5px;margin-top:8px;line-height:1.5}
+.jobbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}
+.jbtn{min-height:44px;border:0;border-radius:9px;background:var(--weak);color:#243047;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0 6px}
+.jbtn.primary{background:#e6efff;color:#1c4bb0}
+.empty{padding:26px 18px;text-align:center;color:#788397;border:1px dashed #ccd3df;border-radius:14px;font-size:13px;line-height:1.65;background:#fbfcfe}
+.notice{background:#edf3ff;padding:11px 12px;border-radius:11px;font-size:12px;color:#39527c;line-height:1.55;margin:12px 0}
+.warnbox{background:var(--amberbg);border:1px solid #ffe0a8;color:#7a4a00;padding:11px 12px;border-radius:12px;font-size:12.5px;margin:10px 0;line-height:1.55}
+.warnbox.red{background:var(--redbg);border-color:#f6c9c5;color:#8c1d18}
+label{display:block;font-size:12px;font-weight:700;color:#3c4759;margin:14px 0 6px}
+input,textarea,select{
+  width:100%;max-width:100%;min-width:0;
+  padding:12px;border:1px solid #d7deea;border-radius:10px;font:inherit;font-size:16px;
+  background:#fff;color:var(--ink);min-height:46px;
+}
+select{height:46px;padding:0 10px}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus,select:focus{outline:2px solid #b9cdf5;outline-offset:1px;border-color:#8fb0ea}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2>div{min-width:0}
+label.check{display:flex;align-items:center;gap:9px;min-height:44px;margin:12px 0 0;font-size:13px;font-weight:600;color:#243047}
+label.check input{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--blue)}
+label.check span{min-width:0;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{min-height:44px;padding:0 14px;border:1px solid #dfe6f1;border-radius:22px;background:#f7f9fc;color:#243047;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center}
+.chip.on{background:#e6efff;border-color:#9dbcf3;color:#1c4bb0}
+.chiphead{font-size:11px;font-weight:700;color:var(--muted);margin-top:10px}
+.cardhead{font-size:12.5px;font-weight:800;color:#2b374b;margin-bottom:8px}
+.err{color:var(--red);font-size:12.5px;font-weight:700;margin-top:8px;line-height:1.5}
+.err-line{color:var(--red);font-size:12px;font-weight:700;margin-top:8px}
+.hint{color:var(--muted);font-size:11.5px;margin-top:10px;line-height:1.55}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #eef1f6;font-size:13px}
+.kv:last-of-type{border-bottom:0}
+.kv span{color:var(--muted);flex:none}
+.kv b{text-align:right;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.alilist{margin-top:12px}
+.ali{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #eef1f6;font-size:13px}
+.ali .to{color:var(--muted);font-size:11px}
+.ali .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ali button{margin-left:auto;min-height:44px;min-width:44px;border:0;background:#f4f6fa;border-radius:8px;color:#687386;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:center;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid #e4e8f0;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+nav button{
+  flex:1;max-width:175px;min-height:56px;border:0;background:transparent;color:#6a7486;
+  font:inherit;font-size:11.5px;font-weight:700;padding:7px 4px 9px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+}
+nav button .ni{font-size:16px;line-height:1}
+nav button.on{color:var(--blue);box-shadow:inset 0 2px 0 var(--blue)}
+.view{display:none}
+.view.on{display:block}
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg{position:absolute;inset:0;background:rgba(16,24,39,.48)}
+.sheet{
+  position:relative;width:100%;max-width:640px;background:#fff;border-radius:20px 20px 0 0;
+  max-height:90vh;display:flex;flex-direction:column;box-shadow:0 -8px 32px rgba(16,24,39,.18);
+  animation:up .18s ease-out;
+}
+@keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.sheet-grab{width:38px;height:4px;border-radius:2px;background:#dbe1ec;margin:8px auto 0;flex:none}
+.sheet-head{display:flex;align-items:center;gap:8px;padding:8px 16px 6px;flex:none}
+.sheet-head h3{font-size:16px;margin:0;flex:1;letter-spacing:-.3px;line-height:1.3}
+.sheet-head .x{width:44px;height:44px;min-height:44px;border:0;border-radius:10px;background:#f4f6fa;color:#4a5a75;font-size:15px;font-weight:700;cursor:pointer;flex:none}
+.sheet-body{padding:4px 16px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+.sheet-foot{display:flex;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #eef1f6;flex:none}
+.sheet-foot .btn{flex:1;min-height:48px}
+.msgbox{background:#f7f9fc;border:1px solid #e3e9f3;border-radius:12px;padding:13px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:keep-all;color:#1e2a3d}
+.steptabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:12px 0 4px}
+.step{min-height:44px;border:1px solid #dfe6f1;border-radius:10px;background:#fff;color:#4a5a75;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.step.on{background:#e6efff;border-color:#9dbcf3;color:#1c4bb0}
+.steplabel{font-size:12px;font-weight:800;color:#2b374b;margin:10px 0 6px}
+.stepnote{background:#f7f9fc;border-radius:10px;padding:9px 11px;font-size:11.5px;color:#5a6a83;line-height:1.55;margin-top:6px}
+.hist{list-style:none;padding:0;margin:8px 0 0}
+.hist li{padding:9px 0;border-bottom:1px dashed #eef1f6}
+.hist li:last-child{border-bottom:0}
+.h-text{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.cand{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;box-shadow:0 1px 2px rgba(16,24,39,.04)}
+.cand .btn.wide{margin-top:11px}
+.pick{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:9px 0;border-bottom:1px dashed #eef1f6;font-size:13px;font-weight:600;color:#243047;margin:0}
+.pick:last-of-type{border-bottom:0}
+.pick input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--blue)}
+.pick span{min-width:0;overflow-wrap:anywhere}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.toast{
+  position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);
+  background:#101827;color:#fff;padding:11px 16px;border-radius:22px;font-size:12.5px;font-weight:600;
+  max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:.18s;z-index:80;line-height:1.4;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+body.noscroll .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-10px)}
+body.noscroll .toast.show{transform:translate(-50%,0)}
+.oversum{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:10px;padding:9px 11px;border:1px solid #ffe0a8;background:var(--amberbg);color:#7a4a00;border-radius:11px;font:inherit;font-size:12.5px;font-weight:700;text-align:left;cursor:pointer;flex-wrap:wrap;line-height:1.35}
+.oversum b{font-weight:800}
+.oversum .over-go{margin-left:auto;font-weight:800;white-space:nowrap}
+.recovery{margin:14px 0 0;padding:12px 13px;border:1px solid #f6c9c5;background:var(--redbg);color:#8c1d18;border-radius:14px;font-size:12.5px;line-height:1.5}
+.recovery .rec-head{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:4px}
+.recovery .rec-x{margin-left:auto;width:22px;height:22px;border-radius:50%;background:rgba(140,29,24,.12);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.recovery .rec-line{margin-top:3px;overflow-wrap:anywhere}
+.recovery .rec-line b{font-weight:800}
+.recovery.ok{border-color:#bfe6d5;background:var(--greenbg);color:#0a6444}
+.recovery.ok .rec-x{background:rgba(10,125,85,.14)}
+.recovery.red{border-color:#f6c9c5;background:var(--redbg);color:#8c1d18}
+.recovery .rbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.recovery .rbtns .btn{min-height:44px;font-size:12.5px;padding:0 8px}
+.recovery .rbtns .btn:only-child{grid-column:1 / -1}
+.rfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.rfoot .btn{width:100%;min-height:48px;font-size:13px}
+.rfoot .btn:only-child{grid-column:1 / -1}
+@media (max-width:359px){
+  .row2{grid-template-columns:1fr}
+  .total{font-size:32px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand">받을<span>돈</span></div>
+    <div class="brand-sub">보낸 돈이 들어올 때까지</div>
+  </div>
+  <div class="head-date" id="headDate"></div>
+</header>
+
+<main>
+  <div id="storageBanner" hidden></div>
+  <section id="view-home" class="view on">
+    <div class="card hero">
+      <div class="hero-label">총 미수금</div>
+      <div class="total" id="total">₩0</div>
+      <div class="hero-sub" id="count">등록된 미수금이 없습니다</div>
+      <button class="oversum" id="overSummary" type="button" data-act="overList" hidden></button>
+      <div class="stats">
+        <div class="stat"><div class="stat-k">연체</div><div class="stat-v" id="statOverdue">0건</div><div class="stat-s" id="statOverdueAmt">₩0</div></div>
+        <div class="stat"><div class="stat-k">이번 주 예정</div><div class="stat-v" id="statWeek">0건</div><div class="stat-s" id="statWeekAmt">₩0</div></div>
+        <div class="stat"><div class="stat-k">오늘 약속</div><div class="stat-v" id="statToday">0건</div><div class="stat-s" id="statTodayAmt">₩0</div></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" type="button" data-act="tab" data-tab="add">＋ 현장 10초 등록</button>
+      <button class="btn light" type="button" data-act="tab" data-tab="match">입금 문자 붙여넣기</button>
+    </div>
+    <div class="sechead"><h2>오늘 연락할 곳</h2><span class="muted">연체일 긴 순</span></div>
+    <div id="list"></div>
+    <div id="doneWrap"></div>
+    <div class="footnote">자동 발송·계좌 자동 연동 없음 · 모든 내용은 이 브라우저에만 저장됩니다.</div>
+  </section>
+
+  <section id="view-add" class="view">
+    <h2>현장 10초 등록</h2>
+    <div class="card">
+      <label for="f-client">거래처 *</label>
+      <input id="f-client" autocomplete="off" placeholder="예: 한빛인테리어">
+      <div class="chiphead" id="recentHead" hidden>최근 거래처</div>
+      <div class="chips" id="recentClients"></div>
+
+      <label for="f-site">현장 한 줄 *</label>
+      <input id="f-site" autocomplete="off" placeholder="예: 서면 상가 에어컨 교체">
+
+      <div class="row2">
+        <div>
+          <label for="f-amount">받을 금액 *</label>
+          <input id="f-amount" type="number" inputmode="numeric" min="1" step="1" placeholder="450000">
+        </div>
+        <div>
+          <label for="f-due">받기로 한 날 *</label>
+          <input id="f-due" type="date">
+        </div>
+      </div>
+      <div class="chips" id="dueChips">
+        <button class="chip" type="button" data-act="dueChip" data-val="today">오늘</button>
+        <button class="chip" type="button" data-act="dueChip" data-val="tomorrow">내일</button>
+        <button class="chip" type="button" data-act="dueChip" data-val="weekend">이번 주말</button>
+        <button class="chip" type="button" data-act="dueChip" data-val="eom">말일</button>
+      </div>
+
+      <label class="check" for="f-repeat"><input type="checkbox" id="f-repeat"> 매달 반복 청구</label>
+      <div class="err" id="addErr" hidden></div>
+      <button class="btn primary wide" type="button" data-act="add">등록하기</button>
+    </div>
+    <div class="notice">필수 4개(거래처·현장·금액·약속일)만 채우면 됩니다. 저장 즉시 수금 현황과 총 미수금에 반영됩니다.</div>
+  </section>
+
+  <section id="view-match" class="view">
+    <h2>입금 문자 붙여넣기</h2>
+    <div class="notice">은행·카드 입금 문자를 그대로 붙여넣으세요. 금액과 입금자명을 찾아 미수 후보를 보여줍니다. 계좌 자동 연결은 하지 않습니다.</div>
+    <div class="card">
+      <label for="sms">입금 문자</label>
+      <textarea id="sms" rows="4" placeholder="[국민은행] 12/12 14:32 450,000원 입금 홍길동 잔액 1,200,000원"></textarea>
+      <div class="chips">
+        <button class="chip" type="button" data-act="smsExample">예시 넣기</button>
+        <button class="chip" type="button" data-act="smsClear">지우기</button>
+      </div>
+      <button class="btn primary wide" type="button" data-act="match">후보 찾기</button>
+    </div>
+    <div id="matchResult"></div>
+  </section>
+
+  <section id="view-manage" class="view">
+    <h2>관리</h2>
+    <div class="card">
+      <div class="cardhead">데이터 요약</div>
+      <div class="kv"><span>미수 현장</span><b id="mOpen">0건</b></div>
+      <div class="kv"><span>완납 현장</span><b id="mDone">0건</b></div>
+      <div class="kv"><span>보관 현장</span><b id="mArch">0건</b></div>
+      <div class="kv"><span>입금 내역</span><b id="mPay">0건</b></div>
+      <div class="kv"><span>보낸 기록</span><b id="mSent">0건</b></div>
+      <div class="kv"><span>처리한 입금 문자</span><b id="mProc">0건</b></div>
+    </div>
+
+    <div class="card">
+      <div class="cardhead">보관함 (복구 가능)</div>
+      <div class="muted">지운 현장이 아니라 '보관'한 현장입니다. 복원하면 총 미수금과 목록에 그대로 돌아옵니다.</div>
+      <div id="archiveList"></div>
+    </div>
+
+    <div class="card">
+      <div class="cardhead">입금자명 별칭</div>
+      <div class="muted">입금자명과 거래처 이름이 다를 때 연결해 두면 후보 추천이 정확해집니다.</div>
+      <div class="row2">
+        <div><label for="aliasName">입금자명</label><input id="aliasName" autocomplete="off" placeholder="예: 홍길동"></div>
+        <div><label for="aliasClient">거래처</label><input id="aliasClient" list="clientNames" autocomplete="off" placeholder="예: 한빛인테리어"></div>
+      </div>
+      <datalist id="clientNames"></datalist>
+      <div class="err" id="aliasErr" hidden></div>
+      <button class="btn light wide" type="button" data-act="aliasSave">별칭 저장</button>
+      <div class="alilist" id="aliasList"></div>
+    </div>
+
+    <div class="card">
+      <div class="cardhead">백업 / 복원</div>
+      <div class="muted">JSON 파일로 내려받고, 같은 파일로 되돌릴 수 있습니다. 파일에는 이 브라우저에 저장된 내용만 들어갑니다.</div>
+      <button class="btn light wide" type="button" data-act="backup">JSON 백업 내려받기</button>
+      <button class="btn light wide" type="button" data-act="restorePick">JSON 백업 불러오기(복원)</button>
+      <div class="err" id="restoreErr" hidden></div>
+      <div id="corruptInfo"></div>
+    </div>
+
+    <div class="card">
+      <div class="cardhead">초기화</div>
+      <div class="muted">이 브라우저의 현장·별칭·처리 기록을 모두 지웁니다. 되돌릴 수 없으니 먼저 백업하세요. 실수 방지를 위해 두 단계로 확인합니다.</div>
+      <button class="btn danger wide" type="button" data-act="reset">모두 지우기</button>
+    </div>
+
+    <div class="notice">이 시제품은 전자세금계산서·복식부기·계좌 자동 연동·자동 발송·견적서·배차·유료 결제·외부 서버·반복 청구 자동 생성을 쓰지 않습니다. 예산 0원, 단일 HTML 파일.</div>
+  </section>
+</main>
+
+<nav>
+  <button type="button" class="on" data-act="tab" data-tab="home" aria-current="page"><span class="ni">₩</span>수금 현황</button>
+  <button type="button" data-act="tab" data-tab="add"><span class="ni">＋</span>등록</button>
+  <button type="button" data-act="tab" data-tab="match"><span class="ni">≡</span>입금 대사</button>
+  <button type="button" data-act="tab" data-tab="manage"><span class="ni">⚙</span>관리</button>
+</nav>
+
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="sheet-bg" data-act="closeSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h3 id="sheetTitle">제목</h3>
+      <button class="x" type="button" id="sheetClose" data-act="closeSheet" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sheet-foot" id="sheetFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   받을돈 MVP v3.2 — 단일 HTML, 서버/외부 API 없음
+   v3.2 안정화(저장·복구 잠금):
+   - restoreConfirm(): 복구 전 스냅샷 → 검증 → 저장 성공 시에만 잠금 해제,
+     저장 실패 시 기존 데이터/플래그/localStorage 원본 원복 + storage.locked = true
+   - startFresh(): 초기화 저장 실패 시 기존 데이터 복구 + 잠금 유지, 성공으로 표시하지 않음
+   - inspectStored(): jobs 필드 존재 + Array.isArray(jobs) 필수 검사(없거나 배열 아니면 corrupt)
+   - loadState(): v3Status / v2Status 분리, partial도 v3/v2 원본을 각각 보존(KEY_CORRUPT / KEY_CORRUPT_V2)
+   - 저장은 setItem 예외 + 되읽기 확인까지 통과해야 성공으로 인정(writeStorage)
+   - resetAll()·recoverFromV2() 저장 실패 처리, 저장소 접근 차단(storage_blocked) 안내 추가
+   v3.1 대비 추가:
+   - 저장 손상 감지 · 원본 보존 · 저장 잠금(storageLocked) · v2/JSON 복구
+   - 초과 입금(overOf) 화면 표시(요약·완납 목록·상세·이력)
+   - 입금 문자 금액 오인식 방지(자동 추정 제거, 명확한 패턴만 인식)
+   - 저장: localStorage (batdon_mvp_v3, v2 호환 사본 batdon_mvp_v2)
+   - v2/v1 데이터 자동 마이그레이션 (payments 없는 paid → 입금 기록 1건 생성)
+   ============================================================ */
+
+/* ---------- util ---------- */
+var KEY = 'batdon_mvp_v3';
+var KEY_V2 = 'batdon_mvp_v2';
+var V1KEY = 'batdon_proto_v1';
+/* v3.1 — 손상 원본 보존 키 */
+var KEY_CORRUPT = 'batdon_corrupt_backup_v3';
+var KEY_CORRUPT_V2 = 'batdon_corrupt_backup_v2';
+var KEY_CORRUPT_META = 'batdon_corrupt_meta';
+var TZ = 'Asia/Seoul';
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function num(n){ var v = Number(n); return isFinite(v) ? v : 0; }
+function won(n){ return '₩' + Math.round(num(n)).toLocaleString('ko-KR'); }
+function wonT(n){ return Math.round(num(n)).toLocaleString('ko-KR') + '원'; }
+
+var tzFmt = new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year:'numeric', month:'2-digit', day:'2-digit'});
+function todayStr(){ return tzFmt.format(new Date()); }
+function dayNum(s){
+  var p = String(s).split('-').map(Number);
+  return Math.round(Date.UTC(p[0], p[1]-1, p[2]) / 86400000);
+}
+function fromDay(n){ return new Date(n * 86400000).toISOString().slice(0,10); }
+function addDays(s, n){ return fromDay(dayNum(s) + n); }
+var YMD = /^\d{4}-\d{2}-\d{2}$/;
+function validDate(s){
+  if(!YMD.test(String(s||''))) return false;
+  var p = String(s).split('-').map(Number);
+  var d = new Date(Date.UTC(p[0], p[1]-1, p[2]));
+  return d.getUTCFullYear()===p[0] && d.getUTCMonth()===p[1]-1 && d.getUTCDate()===p[2];
+}
+var DOW = ['일','월','화','수','목','금','토'];
+function fmtDate(s){
+  if(!validDate(s)) return '-';
+  var p = String(s).split('-').map(Number);
+  var d = new Date(Date.UTC(p[0], p[1]-1, p[2]));
+  var cy = Number(todayStr().slice(0,4));
+  var y = (p[0] !== cy) ? (p[0] + '년 ') : '';
+  return y + p[1] + '월 ' + p[2] + '일 (' + DOW[d.getUTCDay()] + ')';
+}
+function lastDayOfMonth(s){
+  var p = String(s).split('-').map(Number);
+  return fromDay(Math.round(Date.UTC(p[0], p[1], 0) / 86400000));
+}
+function nextSaturday(s){
+  var n = dayNum(s);
+  var dw = (n + 4) % 7; /* 0=일 ... 6=토 */
+  return fromDay(n + ((6 - dw + 7) % 7));
+}
+var uidSeq = 0;
+function uid(pfx){ uidSeq++; return (pfx || 'j') + Date.now().toString(36) + uidSeq.toString(36) + Math.random().toString(36).slice(2,6); }
+
+var stampFmt = new Intl.DateTimeFormat('ko-KR', {timeZone: TZ, month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false});
+function fmtStamp(at){
+  if(!at) return '';
+  var d = new Date(at);
+  if(isNaN(d.getTime())) return '';
+  return stampFmt.format(d);
+}
+function kstDateOf(at, fallback){
+  if(at){
+    var d = new Date(at);
+    if(!isNaN(d.getTime())) return tzFmt.format(d);
+  }
+  return validDate(fallback) ? fallback : todayStr();
+}
+
+/* ---------- state ---------- */
+var state = {jobs:[], aliases:{}, processed:[]};
+var ui = {step:1, jobId:null, applying:false, pendingRestore:null, pendingEdit:null, pendingPay:null};
+var matchCtx = {sms:'', amount:null, payer:'', amounts:[], ambiguous:false};
+var storage = {
+  locked:false, status:'ok', reason:'',
+  corruptV3:null, corruptV2:null, preserved:false, preserveError:'',
+  v2Data:null, v2Count:0, partialBad:0, partialTotal:0,
+  recoveredFrom:null, recoveredCount:0, lastSaveOk:null, checkedAt:null,
+  /* v3.2 — 손상 상태를 v3/v2별로 분리 기록 · 저장 실패 사유 · 마지막 동작 */
+  v3Status:'none', v2Status:'none', v1Status:'none',
+  v3Reason:'', v2Reason:'',
+  readBlocked:false, saveError:null, saveFailAt:null, lastAction:null
+};
+
+function sumActive(j){
+  return (j.payments || []).reduce(function(s,p){ return s + (p.cancelled ? 0 : p.amount); }, 0);
+}
+function recalc(j){ j.paid = sumActive(j); return j.paid; }
+function paidOf(j){ return (typeof j.paid === 'number') ? j.paid : sumActive(j); }
+function bal(j){ return Math.max(0, j.amount - paidOf(j)); }
+function overOf(j){ return Math.max(0, paidOf(j) - j.amount); }
+function activePayments(j){
+  return (j.payments || []).filter(function(p){ return !p.cancelled; });
+}
+
+function normPayments(raw){
+  var out = [];
+  if(Array.isArray(raw.payments)){
+    raw.payments.forEach(function(p){
+      if(!p || typeof p !== 'object') return;
+      var amt = Math.round(num(p.amount));
+      if(amt <= 0) return;
+      out.push({
+        id: String(p.id || uid('p')),
+        amount: amt,
+        date: validDate(p.date) ? String(p.date) : kstDateOf(p.at, raw.due),
+        payer: String(p.payer || '').slice(0, 40),
+        memo: String(p.memo || '').slice(0, 80),
+        at: p.at || null,
+        hash: p.hash ? String(p.hash) : null,
+        cancelled: !!p.cancelled,
+        cancelledAt: p.cancelledAt || null,
+        cancelNote: String(p.cancelNote || ''),
+        legacy: !!p.legacy,
+        movedFrom: (p.movedFrom && typeof p.movedFrom === 'object') ? {
+          jobId: String(p.movedFrom.jobId || ''),
+          client: String(p.movedFrom.client || ''),
+          site: String(p.movedFrom.site || ''),
+          paymentId: String(p.movedFrom.paymentId || '')
+        } : null,
+        movedTo: (p.movedTo && typeof p.movedTo === 'object') ? {
+          jobId: String(p.movedTo.jobId || ''),
+          client: String(p.movedTo.client || ''),
+          site: String(p.movedTo.site || ''),
+          paymentId: String(p.movedTo.paymentId || '')
+        } : null
+      });
+    });
+    return out;
+  }
+  /* v2 이하: 합계 paid만 있음 → 입금 기록 1건으로 보존 */
+  var paid = Math.max(0, Math.round(num(raw.paid)));
+  if(paid > 0){
+    out.push({
+      id: uid('p'),
+      amount: paid,
+      date: kstDateOf(raw.created, raw.due),
+      payer: '',
+      memo: '이전 버전(v2)에 기록된 입금',
+      at: raw.created || new Date().toISOString(),
+      hash: null,
+      cancelled: false,
+      cancelledAt: null,
+      cancelNote: '',
+      legacy: true,
+      movedFrom: null,
+      movedTo: null
+    });
+  }
+  return out;
+}
+
+function normJob(raw){
+  if(!raw || typeof raw !== 'object') return null;
+  var client = String(raw.client == null ? '' : raw.client).trim();
+  var site = String(raw.site == null ? '' : raw.site).trim();
+  var amount = Math.round(num(raw.amount));
+  var due = String(raw.due == null ? '' : raw.due);
+  if(!client || !site || !validDate(due) || amount <= 0) return null;
+  var history = [];
+  if(Array.isArray(raw.history)){
+    raw.history.forEach(function(h){
+      if(h && typeof h === 'object' && h.text) history.push({at: h.at || null, text: String(h.text)});
+      else if(typeof h === 'string' && h) history.push({at: null, text: h});
+    });
+  }
+  var sent = [];
+  if(Array.isArray(raw.sent)){
+    raw.sent.forEach(function(s){
+      if(s && typeof s === 'object' && s.step) sent.push({step: Number(s.step)||1, at: s.at||null, text: String(s.text||''), memo: String(s.memo||'')});
+    });
+  }
+  var payments = normPayments(raw);
+  var originalDue = validDate(raw.originalDue) ? String(raw.originalDue) : due;
+  var job = {
+    id: String(raw.id || uid()),
+    client: client, site: site, amount: amount, paid: 0,
+    due: due, originalDue: originalDue,
+    repeat: !!raw.repeat,
+    history: history.length ? history : [{at: raw.created || null, text: '등록'}],
+    sent: sent,
+    payments: payments,
+    archived: !!raw.archived,
+    archivedAt: raw.archivedAt || null,
+    created: raw.created || new Date().toISOString()
+  };
+  recalc(job);
+  return job;
+}
+function normAliases(obj){
+  var out = {};
+  if(obj && typeof obj === 'object' && !Array.isArray(obj)){
+    Object.keys(obj).forEach(function(k){
+      if(k && typeof obj[k] === 'string' && obj[k].trim()) out[String(k).trim()] = obj[k].trim();
+    });
+  }
+  return out;
+}
+function normProcessed(arr){
+  var out = [];
+  if(Array.isArray(arr)){
+    arr.forEach(function(p){
+      if(p && p.hash) out.push({hash:String(p.hash), at:p.at||null, jobId:p.jobId?String(p.jobId):null, amount:Math.round(num(p.amount)), payer:String(p.payer||'')});
+    });
+  }
+  return out;
+}
+
+/* ---------- 저장값 검사 · 손상 보존 · 복구 (v3.1) ---------- */
+function inspectStored(raw){
+  if(raw === null || raw === undefined) return {state:'absent'};
+  var text = String(raw);
+  if(!text.trim()) return {state:'corrupt', reason:'저장값이 비어 있음'};
+  var p;
+  try{ p = JSON.parse(text); }
+  catch(e){ return {state:'corrupt', reason:'JSON 파싱 실패'}; }
+  if(!p || typeof p !== 'object' || Array.isArray(p)) return {state:'corrupt', reason:'최상위 구조가 객체가 아님'};
+  /* v3.2 — jobs 필드는 반드시 있어야 하고 배열이어야 한다.
+     없거나 배열이 아니면 비정상(corrupt)으로 보고, 빈 데이터로 자동 초기화하지 않는다.
+     v1/v2 구형 형식도 jobs 배열을 포함하므로 같은 규칙으로 정상 마이그레이션된다. */
+  if(!Object.prototype.hasOwnProperty.call(p, 'jobs')){
+    return {state:'corrupt', reason:'현장 목록(jobs) 필드가 없음', missingJobs:true};
+  }
+  if(!Array.isArray(p.jobs)){
+    return {state:'corrupt', reason:'현장 목록(jobs)이 배열이 아님', badJobsType:true};
+  }
+  if(Object.prototype.hasOwnProperty.call(p,'aliases') && p.aliases != null && (typeof p.aliases !== 'object' || Array.isArray(p.aliases))) return {state:'corrupt', reason:'별칭(aliases) 구조 손상'};
+  var proc = Object.prototype.hasOwnProperty.call(p,'processed') ? p.processed : p.processedSms;
+  if(proc != null && !Array.isArray(proc)) return {state:'corrupt', reason:'처리 기록(processed) 구조 손상'};
+  var list = p.jobs;
+  var jobs = [], bad = 0;
+  list.forEach(function(row){ var j = normJob(row); if(j) jobs.push(j); else bad++; });
+  var data = {jobs:jobs, aliases:normAliases(p.aliases), processed:normProcessed(proc)};
+  if(bad > 0) return {state:'partial', reason:'현장 ' + bad + '건의 필수 값이 손상됨', data:data, bad:bad, total:list.length};
+  return {state:'ok', data:data};
+}
+function preserveRaw(key, raw, kind, reason){
+  var text = String(raw);
+  var at = new Date().toISOString();
+  var ok = false;
+  try{ localStorage.setItem(key, text); ok = true; }catch(e){ ok = false; }
+  try{
+    var m = {};
+    try{ m = JSON.parse(localStorage.getItem(KEY_CORRUPT_META) || '{}') || {}; }catch(e2){ m = {}; }
+    if(!m || typeof m !== 'object' || Array.isArray(m)) m = {};
+    var events = Array.isArray(m.events) ? m.events : [];
+    events.push({at:at, kind:kind, key:key, reason:reason, length:text.length, stored:ok});
+    m.events = events.slice(-5);
+    m.latest = {at:at, kind:kind, key:key, reason:reason, length:text.length, stored:ok};
+    localStorage.setItem(KEY_CORRUPT_META, JSON.stringify(m));
+  }catch(e3){}
+  if(!ok) storage.preserveError = '브라우저 저장 공간이 부족해 손상 원본을 별도 키에 보존하지 못했습니다. [손상 원본 내보내기]로 파일을 먼저 받아 두세요.';
+  return ok;
+}
+function loadState(){
+  storage.locked = false; storage.status = 'ok'; storage.reason = '';
+  storage.corruptV3 = null; storage.corruptV2 = null; storage.preserved = false; storage.preserveError = '';
+  storage.v2Data = null; storage.v2Count = 0; storage.partialBad = 0; storage.partialTotal = 0;
+  storage.recoveredFrom = null; storage.recoveredCount = 0; storage.lastSaveOk = null;
+  storage.v3Status = 'none'; storage.v2Status = 'none'; storage.v1Status = 'none';
+  storage.v3Reason = ''; storage.v2Reason = '';
+  storage.readBlocked = false; storage.saveError = null; storage.saveFailAt = null; storage.lastAction = null;
+  storage.checkedAt = new Date().toISOString();
+  var raw3 = null, raw2 = null, raw1 = null;
+  try{ raw3 = localStorage.getItem(KEY); }
+  catch(e){
+    storage.readBlocked = true;
+    storage.preserveError = '브라우저 저장소를 읽지 못했습니다 (' + ((e && e.name) || 'Error') + ').';
+  }
+  if(!storage.readBlocked){
+    try{ raw2 = localStorage.getItem(KEY_V2); }catch(e2){}
+    try{ raw1 = localStorage.getItem(V1KEY); }catch(e3){}
+  }
+  if(storage.readBlocked){
+    /* 저장소를 읽을 수 없으면 빈 화면으로 기존 데이터를 덮어쓰지 않도록 잠근다 */
+    storage.locked = true; storage.status = 'storage_blocked';
+    storage.reason = storage.preserveError;
+    storage.v3Status = 'unknown'; storage.v2Status = 'unknown';
+    return {jobs:[], aliases:{}, processed:[], source:'none'};
+  }
+
+  var v3 = inspectStored(raw3);
+  var v2 = inspectStored(raw2);
+  storage.v3Status = v3.state; storage.v2Status = v2.state;
+  storage.v3Reason = v3.reason || ''; storage.v2Reason = v2.reason || '';
+
+  if(v3.state === 'ok'){
+    return {jobs:v3.data.jobs, aliases:v3.data.aliases, processed:v3.data.processed, source:'v3'};
+  }
+
+  if(v3.state === 'partial'){
+    storage.locked = true; storage.status = 'partial';
+    storage.reason = v3.reason;
+    storage.corruptV3 = String(raw3);
+    storage.partialBad = v3.bad || 0; storage.partialTotal = v3.total || 0;
+    storage.preserved = preserveRaw(KEY_CORRUPT, raw3, 'v3', v3.reason);
+    if(v2.state === 'ok'){
+      storage.v2Data = v2.data; storage.v2Count = v2.data.jobs.length;
+    }else if(v2.state === 'partial' || v2.state === 'corrupt'){
+      /* v3.2 — v2가 partial이어도 원본을 별도 키에 보존한다(복구 완료 전까지 삭제하지 않음) */
+      storage.corruptV2 = String(raw2);
+      preserveRaw(KEY_CORRUPT_V2, raw2, 'v2', v2.reason);
+    }
+    return {jobs:v3.data.jobs, aliases:v3.data.aliases, processed:v3.data.processed, source:'v3'};
+  }
+
+  if(v3.state === 'corrupt'){
+    storage.locked = true;
+    storage.corruptV3 = String(raw3);
+    storage.reason = v3.reason;
+    storage.preserved = preserveRaw(KEY_CORRUPT, raw3, 'v3', v3.reason);
+    if(v2.state === 'ok'){
+      storage.status = 'v3_corrupt_v2_ok';
+      storage.v2Data = v2.data; storage.v2Count = v2.data.jobs.length;
+    }else{
+      storage.status = 'all_corrupt';
+      if(v2.state === 'partial' || v2.state === 'corrupt'){
+        storage.corruptV2 = String(raw2);
+        preserveRaw(KEY_CORRUPT_V2, raw2, 'v2', v2.reason);
+      }
+    }
+    return {jobs:[], aliases:{}, processed:[], source:'none'};
+  }
+
+  /* v3 저장값 없음 → v2/v1 마이그레이션 */
+  if(v2.state === 'ok'){
+    return {jobs:v2.data.jobs, aliases:v2.data.aliases, processed:v2.data.processed, source:'v2'};
+  }
+  if(v2.state === 'partial' || v2.state === 'corrupt'){
+    storage.locked = true; storage.status = 'all_corrupt';
+    storage.reason = 'v2 저장값 ' + (v2.reason || '손상');
+    storage.corruptV2 = String(raw2);
+    storage.preserved = preserveRaw(KEY_CORRUPT_V2, raw2, 'v2', v2.reason);
+    return {jobs:[], aliases:{}, processed:[], source:'none'};
+  }
+  var v1 = inspectStored(raw1);
+  storage.v1Status = v1.state;
+  if(v1.state === 'ok' && v1.data.jobs.length){
+    return {jobs:v1.data.jobs, aliases:v1.data.aliases, processed:v1.data.processed, source:'v1'};
+  }
+  return {jobs:[], aliases:{}, processed:[], source:'none'};
+}
+/* v3.2 — 실제 저장 시도(잠금 여부를 보지 않는다).
+   setItem 예외뿐 아니라 되읽기 확인까지 통과해야 성공으로 인정한다. */
+function writeStorage(verify){
+  var payload = {
+    app: '받을돈 MVP', v: 3, savedAt: new Date().toISOString(),
+    jobs: state.jobs, aliases: state.aliases, processed: state.processed.slice(-200)
+  };
+  var json;
+  try{
+    json = JSON.stringify(payload);
+  }catch(e){
+    storage.lastSaveOk = false;
+    storage.saveError = {name:'SerializeError', message:String((e && e.message) || e)};
+    storage.saveFailAt = new Date().toISOString();
+    return {ok:false, error:storage.saveError};
+  }
+  try{
+    localStorage.setItem(KEY, json);
+  }catch(e){
+    storage.lastSaveOk = false;
+    storage.saveError = {name:(e && e.name) || 'Error', message:String((e && e.message) || e)};
+    storage.saveFailAt = new Date().toISOString();
+    return {ok:false, error:storage.saveError};
+  }
+  if(verify !== false){
+    try{
+      var back = localStorage.getItem(KEY);
+      if(back === null || String(back).length !== json.length) throw new Error('쓴 값과 읽은 값의 길이가 다름');
+      JSON.parse(back);
+    }catch(e2){
+      storage.lastSaveOk = false;
+      storage.saveError = {name:(e2 && e2.name) || 'Error', message:'저장 후 확인 실패 · ' + String((e2 && e2.message) || e2)};
+      storage.saveFailAt = new Date().toISOString();
+      return {ok:false, error:storage.saveError};
+    }
+  }
+  /* v2 앱 호환 사본 — 실패해도 v3 저장 자체는 성공으로 본다 */
+  try{ localStorage.setItem(KEY_V2, json); }catch(e3){}
+  storage.lastSaveOk = true;
+  storage.saveError = null;
+  return {ok:true};
+}
+function saveFailText(err){
+  if(!err) return '저장하지 못했습니다';
+  var n = err.name || '';
+  if(n === 'QuotaExceededError' || n === 'NS_ERROR_DOM_QUOTA_REACHED') return '브라우저 저장 공간이 가득 찼습니다 (QuotaExceededError)';
+  if(n === 'SecurityError' || n === 'InvalidAccessError' || n === 'NotAllowedError') return '브라우저가 저장소 접근을 차단했습니다 (' + n + ')';
+  if(n === 'SerializeError') return '저장할 데이터를 문자열로 만들지 못했습니다';
+  return '저장하지 못했습니다 (' + (n || '오류') + ')';
+}
+function persist(){
+  if(storage.locked){
+    storage.lastSaveOk = false;
+    /* 동작 쪽의 성공 토스트가 먼저 뜨므로, 잠금 안내가 마지막에 보이도록 살짝 늦춘다 */
+    setTimeout(function(){ toast('저장이 잠겨 있습니다 · 먼저 데이터 복구를 해 주세요'); }, 30);
+    return false;
+  }
+  var r = writeStorage(true);
+  if(!r.ok){
+    /* v3.2 — 동작 쪽 성공 토스트에 가려지지 않도록 실패 안내를 마지막에 띄운다 */
+    setTimeout(function(){ toast(saveFailText(r.error) + ' · 브라우저 저장 공간을 확인해 주세요'); }, 30);
+    return false;
+  }
+  return true;
+}
+
+/* ---------- 스냅샷 / 원복 (v3.2) ---------- */
+function cloneData(d){
+  d = d || {jobs:[], aliases:{}, processed:[]};
+  return JSON.parse(JSON.stringify({jobs:d.jobs || [], aliases:d.aliases || {}, processed:d.processed || []}));
+}
+function snapshotNow(){
+  var raw3 = null, raw2 = null;
+  try{ raw3 = localStorage.getItem(KEY); }catch(e){ raw3 = null; }
+  try{ raw2 = localStorage.getItem(KEY_V2); }catch(e){ raw2 = null; }
+  return {
+    data: cloneData(state),
+    locked: storage.locked, status: storage.status, reason: storage.reason,
+    corruptV3: storage.corruptV3, corruptV2: storage.corruptV2,
+    preserved: storage.preserved, preserveError: storage.preserveError,
+    recoveredFrom: storage.recoveredFrom, recoveredCount: storage.recoveredCount,
+    v3Status: storage.v3Status, v2Status: storage.v2Status, v1Status: storage.v1Status,
+    v3Reason: storage.v3Reason, v2Reason: storage.v2Reason,
+    partialBad: storage.partialBad, partialTotal: storage.partialTotal,
+    v2Data: storage.v2Data, v2Count: storage.v2Count,
+    readBlocked: storage.readBlocked,
+    saveError: storage.saveError, saveFailAt: storage.saveFailAt, lastSaveOk: storage.lastSaveOk,
+    raw3: raw3, raw2: raw2
+  };
+}
+function applySnapshot(sn){
+  state = cloneData(sn.data);
+  storage.locked = sn.locked; storage.status = sn.status; storage.reason = sn.reason;
+  storage.corruptV3 = sn.corruptV3; storage.corruptV2 = sn.corruptV2;
+  storage.preserved = sn.preserved; storage.preserveError = sn.preserveError;
+  storage.recoveredFrom = sn.recoveredFrom; storage.recoveredCount = sn.recoveredCount;
+  storage.v3Status = sn.v3Status; storage.v2Status = sn.v2Status; storage.v1Status = sn.v1Status;
+  storage.v3Reason = sn.v3Reason; storage.v2Reason = sn.v2Reason;
+  storage.partialBad = sn.partialBad; storage.partialTotal = sn.partialTotal;
+  storage.v2Data = sn.v2Data; storage.v2Count = sn.v2Count;
+  storage.readBlocked = sn.readBlocked;
+  storage.saveError = sn.saveError; storage.saveFailAt = sn.saveFailAt; storage.lastSaveOk = sn.lastSaveOk;
+  /* 이번 시도에서 일부라도 덮어썼다면 localStorage 원본 문자열도 되돌린다 */
+  try{
+    if(sn.raw3 === null) localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, sn.raw3);
+  }catch(e){}
+  try{
+    if(sn.raw2 === null) localStorage.removeItem(KEY_V2);
+    else localStorage.setItem(KEY_V2, sn.raw2);
+  }catch(e2){}
+}
+
+/* ---------- 손상 알림 배너 / 복구 시트 ---------- */
+function statusLabel(x){
+  return x === 'ok' ? '정상' : x === 'partial' ? '일부 손상' : x === 'corrupt' ? '손상'
+       : x === 'absent' ? '없음' : x === 'unknown' ? '확인 불가' : (x || '없음');
+}
+function renderStorageBanner(){
+  var box = $('storageBanner');
+  if(!box) return;
+  var s = storage;
+  if(s.status === 'ok'){ box.hidden = true; box.innerHTML = ''; return; }
+  var cls = 'recovery', html = '';
+  if(s.status === 'recovered'){
+    cls += ' ok';
+    var from = s.recoveredFrom === 'v2' ? 'v2 백업' : (s.recoveredFrom === 'file' ? 'JSON 백업 파일' : '빈 상태');
+    html = '<div class="rec-head"><b>복구 완료 · ' + from + '</b><span class="rec-x">✓</span></div>'
+      + '<div class="rec-line">' + (s.recoveredFrom === 'fresh' ? '새 데이터로 시작했습니다.' : ('현장 ' + s.recoveredCount + '건을 복구했습니다.'))
+      + ' 지금부터 정상으로 저장됩니다.</div>'
+      + (s.corruptV3 ? '<div class="rec-line">손상된 원본은 <b>' + KEY_CORRUPT + '</b> 키에 보존했습니다. 필요하면 파일로 내려받으세요.</div>' : '')
+      + '<div class="rbtns">'
+      + (s.corruptV3 ? '<button class="btn light" type="button" data-act="recExport">손상 원본 내보내기</button>' : '')
+      + '<button class="btn primary" type="button" data-act="recDismiss">확인</button>'
+      + '</div>';
+  }else if(s.status === 'storage_blocked'){
+    cls += ' red';
+    html = '<div class="rec-head"><b>브라우저 저장소에 접근할 수 없습니다</b><span class="rec-x">!</span></div>'
+      + '<div class="rec-line">' + esc(s.reason || '저장소 접근이 차단되었습니다.') + '</div>'
+      + '<div class="rec-line">지금 입력하는 내용은 <b>저장되지 않으며</b>, 저장소에 있던 기존 데이터도 덮어쓰지 않습니다.</div>'
+      + '<div class="rbtns"><button class="btn primary" type="button" data-act="storageRetry">저장소 다시 확인</button></div>';
+  }else if(s.status === 'restore_failed' || s.status === 'fresh_failed' || s.status === 'reset_failed' || s.status === 'recover_failed'){
+    cls += ' red';
+    var failTitle = s.status === 'restore_failed' ? '백업 복원에 실패했습니다'
+                  : s.status === 'fresh_failed' ? '새로 시작하기에 실패했습니다'
+                  : s.status === 'reset_failed' ? '모두 지우기에 실패했습니다'
+                  : '복구했지만 저장에 실패했습니다';
+    html = '<div class="rec-head"><b>' + failTitle + '</b><span class="rec-x">!</span></div>'
+      + '<div class="rec-line">' + esc(s.reason || saveFailText(s.saveError)) + '</div>'
+      + '<div class="rec-line">' + (s.status === 'recover_failed' ? '화면에는 복구한 내용이 보이지만' : '기존 데이터를 그대로 두었고')
+      + ' <b>자동 저장이 잠겨 있습니다.</b> 브라우저 저장 공간을 확인한 뒤 다시 시도해 주세요.</div>'
+      + (s.corruptV3 ? '<div class="rec-line">손상 원본은 <b>' + KEY_CORRUPT + '</b> 키에 보존했습니다.</div>' : '')
+      + '<div class="rbtns">'
+      + ((s.corruptV3 || s.corruptV2) ? '<button class="btn light" type="button" data-act="recExport">손상 원본 내보내기</button>' : '')
+      + ((s.v3Status !== 'corrupt' && s.v3Status !== 'partial') ? '<button class="btn light" type="button" data-act="recUnlock">저장 잠금 해제</button>' : '')
+      + '<button class="btn primary" type="button" data-act="recOpen">복구 안내 열기</button>'
+      + '</div>';
+  }else{
+    var title = s.status === 'partial' ? '저장된 데이터 일부가 손상되었습니다'
+              : (s.status === 'all_corrupt' ? '저장된 데이터가 손상되었습니다 (v3·v2)' : '저장된 데이터가 손상되었습니다 (v3)');
+    html = '<div class="rec-head"><b>' + title + '</b><span class="rec-x">!</span></div>'
+      + '<div class="rec-line">v3: ' + statusLabel(s.v3Status) + (s.v3Reason ? (' · ' + esc(s.v3Reason)) : '')
+      + ' · v2: ' + statusLabel(s.v2Status) + (s.v2Data ? (' · 현장 ' + s.v2Count + '건') : '') + '</div>'
+      + (s.status === 'partial' ? '<div class="rec-line">읽어낸 현장 ' + state.jobs.length + '건 · 손상 ' + s.partialBad + '건</div>' : '')
+      + '<div class="rec-line"><b>자동 저장이 잠겨 있어 원본을 덮어쓰지 않습니다.</b> 복구 방법을 골라 주세요.</div>'
+      + (s.preserveError ? '<div class="rec-line">' + esc(s.preserveError) + '</div>' : '')
+      + '<div class="rbtns">'
+      + (s.v2Data ? '<button class="btn primary" type="button" data-act="recV2">v2 백업으로 복구</button>' : '')
+      + '<button class="btn light" type="button" data-act="recExport">손상 원본 내보내기</button>'
+      + '<button class="btn light" type="button" data-act="recOpen">복구 안내 열기</button>'
+      + '</div>';
+  }
+  box.className = cls;
+  box.innerHTML = html;
+  box.hidden = false;
+}
+function openRecoverySheet(){
+  var s = storage;
+  var readable = s.v3Status !== 'corrupt' && s.v3Status !== 'partial' && !s.readBlocked;
+  var rows = '<div class="kv"><span>v3 저장값</span><b>' + statusLabel(s.v3Status) + (s.v3Reason ? (' · ' + esc(s.v3Reason)) : '') + '</b></div>'
+    + '<div class="kv"><span>v2 백업</span><b>' + statusLabel(s.v2Status) + (s.v2Data ? (' · 현장 ' + s.v2Count + '건') : '') + '</b></div>';
+  if(s.v3Status === 'partial') rows += '<div class="kv"><span>읽어낸 현장</span><b>' + state.jobs.length + '건 / 손상 ' + s.partialBad + '건</b></div>';
+  if(s.corruptV3) rows += '<div class="kv"><span>손상 원본(v3) 보존</span><b>' + (s.preserved ? (KEY_CORRUPT + ' · ' + s.corruptV3.length.toLocaleString('ko-KR') + '자') : '보존 실패') + '</b></div>';
+  if(s.corruptV2) rows += '<div class="kv"><span>손상 원본(v2) 보존</span><b>' + KEY_CORRUPT_V2 + '</b></div>';
+  var body = '<div class="warnbox red"><b>지금 화면은 저장이 잠긴 상태입니다.</b><br>'
+    + (readable ? '복구 절차를 마치기 전에는 등록·수정해도 브라우저에 저장되지 않습니다.' : '복구 방법을 고르기 전에는 등록·수정해도 브라우저에 저장되지 않고, 손상된 원본도 덮어쓰지 않습니다.')
+    + '</div>'
+    + rows
+    + (s.preserveError ? '<div class="warnbox">' + esc(s.preserveError) + '</div>' : '')
+    + '<div class="hint">' + (readable
+        ? '데이터는 정상으로 읽혔고 마지막 저장만 실패한 상태입니다. [저장 잠금 해제]를 누르면 지금 화면 그대로 다시 저장을 시도합니다.'
+        : 'v2 백업이 정상이면 그 내용으로 되살리는 것이 가장 안전합니다. v2도 손상이면 [JSON 백업 불러오기]로 이전에 내려받은 파일을 쓰거나, 원본을 내려받아 두고 [빈 상태로 새로 시작]을 고르세요.')
+    + '</div>'
+    + '<div class="hint">이 창을 닫아도 상단 배너는 남아 있습니다.</div>'
+    + '<div style="text-align:center;margin-top:6px"><button class="linkbtn" type="button" data-act="recKeep">그대로 유지 (원본 보존 · 저장 잠금)</button></div>';
+  var foot = '<div class="rfoot">'
+    + (readable ? '<button class="btn primary" type="button" data-act="recUnlock">저장 잠금 해제</button>' : '')
+    + (s.v2Data ? '<button class="btn primary" type="button" data-act="recV2">v2 백업으로 복구</button>' : '')
+    + '<button class="btn light" type="button" data-act="restorePick">JSON 백업 불러오기</button>'
+    + (s.corruptV3 || s.corruptV2 ? '<button class="btn light" type="button" data-act="recExport">손상 원본 내보내기</button>' : '')
+    + (readable ? '' : '<button class="btn danger" type="button" data-act="recFreshOpen">빈 상태로 새로 시작</button>')
+    + '</div>';
+  openSheet('저장 데이터 복구', body, foot);
+}
+function downloadText(text, name){
+  var blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+}
+function exportCorrupt(){
+  var v3raw = storage.corruptV3, v2raw = storage.corruptV2;
+  if(!v3raw){ try{ v3raw = localStorage.getItem(KEY_CORRUPT); }catch(e){} }
+  if(!v2raw){ try{ v2raw = localStorage.getItem(KEY_CORRUPT_V2); }catch(e2){} }
+  var n = 0;
+  if(v3raw){ downloadText(v3raw, 'batdon-corrupt-v3-' + todayStr() + '.txt'); n++; }
+  if(v2raw){ (function(t){ setTimeout(function(){ downloadText(t, 'batdon-corrupt-v2-' + todayStr() + '.txt'); }, 400); })(v2raw); n++; }
+  if(!n){ toast('보관된 손상 원본이 없습니다'); return; }
+  toast('손상 원본 ' + n + '건을 파일로 내려받았습니다 · 저장 상태는 그대로입니다');
+}
+function recoverFromV2(){
+  if(ui.applying) return;
+  if(!storage.v2Data){
+    toast('v2 백업을 읽을 수 없어 복구하지 못했습니다');
+    renderStorageBanner();
+    return;
+  }
+  ui.applying = true;
+  var snap = snapshotNow();
+  var data = storage.v2Data;
+  state = {
+    jobs: data.jobs.map(function(j){ return JSON.parse(JSON.stringify(j)); }),
+    aliases: JSON.parse(JSON.stringify(data.aliases)),
+    processed: JSON.parse(JSON.stringify(data.processed))
+  };
+  storage.locked = false;
+  var r = writeStorage(true);
+  if(!r.ok){
+    /* v3.2 — v2 복구 저장 실패 시 원래 화면·플래그로 되돌리고 잠금 유지 (v2 원본은 그대로) */
+    applySnapshot(snap);
+    storage.locked = true;
+    storage.status = 'recover_failed';
+    storage.reason = 'v2 백업 복구 저장 실패 · ' + saveFailText(r.error);
+    storage.saveError = r.error; storage.lastAction = 'v2';
+    ui.applying = false;
+    renderAll(); renderStorageBanner();
+    toast('v2 백업을 복구하지 못했습니다 · 저장 공간을 확인해 주세요');
+    return;
+  }
+  storage.locked = false;
+  storage.recoveredFrom = 'v2';
+  storage.recoveredCount = state.jobs.length;
+  storage.status = 'recovered';
+  storage.reason = '';
+  storage.lastSaveOk = true;
+  storage.lastAction = 'v2';
+  ui.applying = false;
+  closeSheet();
+  renderAll(); renderStorageBanner(); go('home');
+  toast('v2 백업에서 현장 ' + state.jobs.length + '건을 복구했습니다 · 손상 원본은 보존했습니다');
+}
+function openFreshConfirm(){
+  var keys = [];
+  if(storage.corruptV3) keys.push(KEY_CORRUPT);
+  if(storage.corruptV2) keys.push(KEY_CORRUPT_V2);
+  var body = '<div class="warnbox red"><b>빈 상태로 새로 시작합니다.</b><br>지금 화면의 데이터는 저장되지 않으며, 손상된 원본은 '
+    + (keys.length ? '<b>' + keys.join(' / ') + '</b> 키에 보존됩니다.' : '보존할 원본이 없습니다.') + '</div>'
+    + '<label class="check" for="freshOk"><input type="checkbox" id="freshOk"> 원본이 보존 키에 남는다는 것을 확인했습니다</label>'
+    + '<div class="hint">나중에 되살리려면 먼저 [손상 원본 내보내기]로 파일을 받아 두세요.</div>';
+  openSheet('빈 상태로 새로 시작', body,
+    '<button class="btn light" type="button" data-act="recOpen">돌아가기</button>'
+    + '<button class="btn danger" type="button" data-act="recFreshConfirm" disabled>새로 시작</button>');
+}
+function startFresh(){
+  var okBox = $('freshOk');
+  if(!okBox || !okBox.checked){ toast('확인에 체크해 주세요'); return; }
+  if(ui.applying) return;
+  ui.applying = true;
+  var snap = snapshotNow();
+  state = {jobs:[], aliases:{}, processed:[]};
+  storage.locked = false;
+  var r = writeStorage(true);
+  if(!r.ok){
+    /* v3.2 — 초기화 저장 실패: 기존 데이터 복구 + 저장 잠금 유지, 성공으로 표시하지 않는다 */
+    applySnapshot(snap);
+    storage.locked = true;
+    storage.status = 'fresh_failed';
+    storage.reason = '초기화 저장 실패 · ' + saveFailText(r.error);
+    storage.saveError = r.error; storage.lastAction = 'fresh';
+    ui.applying = false;
+    renderAll(); renderStorageBanner();
+    var body = '<div class="warnbox red"><b>새로 시작하지 못했습니다.</b><br>' + esc(saveFailText(r.error)) + '</div>'
+      + '<div class="kv"><span>지금 화면</span><b>기존 현장 ' + state.jobs.length + '건 그대로</b></div>'
+      + '<div class="kv"><span>브라우저 저장</span><b>잠금 · 기존 원본 유지</b></div>'
+      + '<div class="hint">초기화는 저장까지 성공해야 완료됩니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.</div>';
+    openSheet('새로 시작 실패', body,
+      '<button class="btn light" type="button" data-act="recFreshOpen">다시 시도</button>'
+      + '<button class="btn light" type="button" data-act="recOpen">복구 안내 열기</button>'
+      + '<button class="btn primary" type="button" data-act="closeSheet">닫기</button>');
+    toast('초기화하지 못했습니다 · 기존 데이터를 되돌리고 저장을 잠갔습니다');
+    return;
+  }
+  storage.locked = false;
+  storage.recoveredFrom = 'fresh';
+  storage.recoveredCount = 0;
+  storage.status = 'recovered';
+  storage.reason = '';
+  storage.lastSaveOk = true;
+  storage.lastAction = 'fresh';
+  matchCtx = {sms:'', amount:null, payer:'', amounts:[], ambiguous:false};
+  $('sms').value = '';
+  $('matchResult').innerHTML = '';
+  ui.applying = false;
+  closeSheet();
+  renderAll(); renderStorageBanner(); go('home');
+  toast('빈 상태로 시작했습니다 · 손상 원본은 보존했습니다');
+}
+/* v3.2 — 저장 잠금 해제(현재 화면 데이터를 실제로 저장해 본 뒤에만 푼다) */
+function unlockStorage(){
+  var snap = snapshotNow();
+  storage.locked = false;
+  var r = writeStorage(true);
+  if(!r.ok){
+    applySnapshot(snap);
+    storage.locked = true;
+    storage.saveError = r.error;
+    storage.reason = '저장 잠금 해제 실패 · ' + saveFailText(r.error);
+    renderStorageBanner();
+    toast('저장 잠금을 풀지 못했습니다 · ' + saveFailText(r.error));
+    return;
+  }
+  storage.locked = false;
+  storage.status = 'ok';
+  storage.reason = '';
+  storage.lastSaveOk = true;
+  storage.saveError = null;
+  storage.lastAction = 'unlock';
+  ui.applying = false;
+  closeSheet(); renderStorageBanner();
+  toast('저장 잠금을 풀었습니다 · 이제 자동 저장됩니다');
+}
+/* v3.2 — 저장소 접근 차단 후 재확인 */
+function retryStorage(){
+  var loaded = loadState();
+  state = loaded;
+  if(!storage.locked && loaded.source && loaded.source !== 'v3' && loaded.source !== 'none'
+     && (loaded.jobs.length || Object.keys(loaded.aliases).length || loaded.processed.length)){
+    persist();
+  }
+  renderAll(); renderStorageBanner();
+  if(storage.locked){
+    toast(storage.status === 'storage_blocked' ? '아직 브라우저 저장소에 접근할 수 없습니다' : '저장이 잠겨 있습니다 · 복구가 필요합니다');
+    if(storage.status !== 'storage_blocked') setTimeout(openRecoverySheet, 150);
+  }else{
+    toast('저장소를 다시 확인했습니다 · 정상으로 저장됩니다');
+  }
+}
+function getJob(id){ for(var i=0;i<state.jobs.length;i++){ if(state.jobs[i].id === id) return state.jobs[i]; } return null; }
+function getPayment(j, pid){ if(!j || !j.payments) return null; for(var i=0;i<j.payments.length;i++){ if(j.payments[i].id === pid) return j.payments[i]; } return null; }
+function lateDays(j){ return dayNum(todayStr()) - dayNum(j.due); }
+function openJobs(){
+  return state.jobs.filter(function(j){ return !j.archived && bal(j) > 0; }).sort(function(a,b){
+    if(a.due !== b.due) return a.due < b.due ? -1 : 1;
+    return a.client.localeCompare(b.client, 'ko');
+  });
+}
+function doneJobs(){
+  return state.jobs.filter(function(j){ return !j.archived && bal(j) <= 0; })
+    .sort(function(a,b){ return String(b.created).localeCompare(String(a.created)); });
+}
+function archivedJobs(){
+  return state.jobs.filter(function(j){ return j.archived; });
+}
+function totalOpen(){ return openJobs().reduce(function(s,j){ return s + bal(j); }, 0); }
+function statusOf(j){
+  if(j.archived) return '보관';
+  if(bal(j) <= 0) return overOf(j) > 0 ? ('완납 · 초과 입금 ' + wonT(overOf(j))) : '완납';
+  if(paidOf(j) > 0) return '부분 입금';
+  return '미수';
+}
+
+/* ---------- toast / sheet ---------- */
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+var lastFocus = null;
+function openSheet(title, body, foot){
+  $('sheetTitle').textContent = title;
+  $('sheetBody').innerHTML = body;
+  $('sheetFoot').innerHTML = foot || '';
+  if($('sheetWrap').hidden){
+    lastFocus = document.activeElement;
+    $('sheetWrap').hidden = false;
+    document.body.classList.add('noscroll');
+  }
+  $('sheetBody').scrollTop = 0;
+}
+function closeSheet(){
+  if($('sheetWrap').hidden) return;
+  $('sheetWrap').hidden = true;
+  $('sheetTitle').textContent = '';
+  $('sheetBody').innerHTML = '';
+  $('sheetFoot').innerHTML = '';
+  document.body.classList.remove('noscroll');
+  ui.applying = false;
+  ui.pendingEdit = null;
+  ui.pendingPay = null;
+  if(lastFocus && lastFocus.focus){ try{ lastFocus.focus(); }catch(e){} }
+  lastFocus = null;
+}
+function showErr(id, msg){
+  var el = $(id);
+  if(!el) return;
+  el.textContent = msg;
+  el.hidden = !msg;
+}
+function hideErr(id){ var el = $(id); if(el){ el.textContent=''; el.hidden = true; } }
+
+/* ---------- render ---------- */
+function renderHome(){
+  var open = openJobs();
+  var total = open.reduce(function(s,j){ return s + bal(j); }, 0);
+  var overdue = open.filter(function(j){ return lateDays(j) > 0; });
+  var dueToday = open.filter(function(j){ return lateDays(j) === 0; });
+  var weekEnd = addDays(todayStr(), 7);
+  var week = open.filter(function(j){ return j.due >= todayStr() && j.due <= weekEnd; });
+
+  $('total').textContent = won(total);
+  $('count').textContent = open.length
+    ? ('미수 현장 ' + open.length + '건 · 연체 ' + overdue.length + '건')
+    : '등록된 미수금이 없습니다';
+  $('statOverdue').textContent = overdue.length + '건';
+  $('statOverdueAmt').textContent = won(overdue.reduce(function(s,j){ return s + bal(j); }, 0));
+  $('statWeek').textContent = week.length + '건';
+  $('statWeekAmt').textContent = won(week.reduce(function(s,j){ return s + bal(j); }, 0));
+  $('statToday').textContent = dueToday.length + '건';
+  $('statTodayAmt').textContent = won(dueToday.reduce(function(s,j){ return s + bal(j); }, 0));
+
+  $('list').innerHTML = open.length
+    ? open.map(jobCard).join('')
+    : '<div class="empty">미수금이 없습니다.<br>현장을 등록하면 연체일 긴 순서로 여기에 쌓입니다.</div>';
+
+  var done = doneJobs();
+  var overJobs = done.filter(function(j){ return overOf(j) > 0; });
+  var overAmt = overJobs.reduce(function(s,j){ return s + overOf(j); }, 0);
+  var ob = $('overSummary');
+  if(ob){
+    if(overJobs.length){
+      ob.hidden = false;
+      ob.innerHTML = '<span>초과 입금</span><b>' + overJobs.length + '건 · ' + won(overAmt) + '</b><span class="over-go">보기 →</span>';
+    }else{
+      ob.hidden = true;
+      ob.innerHTML = '';
+    }
+  }
+  $('doneWrap').innerHTML = done.length
+    ? '<button class="linkbtn" type="button" data-act="doneList">완납된 현장 ' + done.length + '건 보기'
+      + (overJobs.length ? ' · 초과 입금 ' + overJobs.length + '건 포함' : '') + '</button>'
+    : '';
+}
+
+function dueTag(j){
+  var L = lateDays(j);
+  if(L > 0) return '<span class="tag red">연체 ' + L + '일</span>';
+  if(L === 0) return '<span class="tag amber">오늘 약속일</span>';
+  return '<span class="tag">D-' + (-L) + '</span>';
+}
+function jobCard(j){
+  var b = bal(j);
+  var over = overOf(j);
+  var tags = dueTag(j);
+  if(over > 0) tags += '<span class="tag over">초과 입금 +' + wonT(over) + '</span>';
+  else if(paidOf(j) > 0) tags += '<span class="tag blue">부분 입금</span>';
+  if(j.originalDue !== j.due) tags += '<span class="tag">약속일 변경</span>';
+  if(j.repeat) tags += '<span class="tag">매달 반복</span>';
+  var meta = '약속일 ' + fmtDate(j.due);
+  if(j.originalDue !== j.due) meta += ' · 처음 ' + fmtDate(j.originalDue);
+  if(paidOf(j) > 0) meta += ' · 입금 ' + won(paidOf(j));
+  if(over > 0) meta += ' · 초과 입금 +' + wonT(over);
+  return '<article class="job" data-job="' + esc(j.id) + '">'
+    + '<div class="jobtop"><div class="jobwho"><b class="client">' + esc(j.client) + '</b>'
+    + '<div class="muted site">' + esc(j.site) + '</div></div>'
+    + '<div class="jobamt"><div class="money">' + won(b) + '</div>'
+    + '<div class="muted">' + (paidOf(j) > 0 ? ('/' + won(j.amount)) : '미수') + '</div></div></div>'
+    + '<div class="tags">' + tags + '</div>'
+    + '<div class="muted meta">' + meta + '</div>'
+    + '<div class="jobbtns">'
+    + '<button class="jbtn primary" type="button" data-act="remind" data-id="' + esc(j.id) + '">독촉 문구</button>'
+    + '<button class="jbtn" type="button" data-act="pay" data-id="' + esc(j.id) + '">입금 처리</button>'
+    + '<button class="jbtn" type="button" data-act="more" data-id="' + esc(j.id) + '">더보기 ⋯</button>'
+    + '</div></article>';
+}
+
+function renderRecent(){
+  var seen = {}, names = [];
+  state.jobs.slice().sort(function(a,b){ return String(b.created).localeCompare(String(a.created)); })
+    .forEach(function(j){ if(!seen[j.client]){ seen[j.client] = 1; names.push(j.client); } });
+  var top = names.slice(0, 8);
+  $('recentHead').hidden = !top.length;
+  $('recentClients').innerHTML = top.map(function(n){
+    return '<button class="chip" type="button" data-act="recentChip" data-name="' + esc(n) + '">' + esc(n) + '</button>';
+  }).join('');
+  $('clientNames').innerHTML = names.map(function(n){
+    return '<option value="' + esc(n) + '"></option>';
+  }).join('');
+}
+
+function renderManage(){
+  var sentCount = state.jobs.reduce(function(s,j){ return s + (j.sent ? j.sent.length : 0); }, 0);
+  var payCount = state.jobs.reduce(function(s,j){ return s + ((j.payments || []).length); }, 0);
+  $('mOpen').textContent = openJobs().length + '건';
+  $('mDone').textContent = doneJobs().length + '건';
+  $('mArch').textContent = archivedJobs().length + '건';
+  $('mPay').textContent = payCount + '건';
+  $('mSent').textContent = sentCount + '건';
+  $('mProc').textContent = state.processed.length + '건';
+
+  var keys = Object.keys(state.aliases);
+  $('aliasList').innerHTML = keys.length
+    ? keys.map(function(k){
+        return '<div class="ali"><span class="nm">' + esc(k) + '</span><span class="to">→</span><span class="nm">' + esc(state.aliases[k]) + '</span>'
+          + '<button type="button" data-act="aliasDel" data-name="' + esc(k) + '" aria-label="별칭 삭제">삭제</button></div>';
+      }).join('')
+    : '<div class="muted" style="margin-top:10px">저장된 별칭이 없습니다.</div>';
+
+  var keep = null;
+  try{ keep = localStorage.getItem(KEY_CORRUPT); }catch(e){}
+  if($('corruptInfo')){
+    $('corruptInfo').innerHTML = keep
+      ? '<div class="kv" style="margin-top:10px"><span>손상 원본 보관</span><b>' + keep.length.toLocaleString('ko-KR') + '자</b></div>'
+        + '<div class="hint">' + KEY_CORRUPT + ' 키에 보존된 손상 원본입니다. 필요하면 파일로 내려받아 두세요.</div>'
+        + '<button class="btn light wide" type="button" data-act="recExport">손상 원본 내려받기</button>'
+      : '';
+  }
+
+  renderArchive();
+}
+function renderArchive(){
+  var list = archivedJobs();
+  $('archiveList').innerHTML = list.length ? list.map(function(j){
+    return '<div class="cand" data-arch="' + esc(j.id) + '">'
+      + '<div class="jobtop"><div class="jobwho"><b class="client">' + esc(j.client) + '</b>'
+      + '<div class="muted site">' + esc(j.site) + '</div></div>'
+      + '<div class="jobamt"><div class="money">' + won(j.amount) + '</div>'
+      + '<div class="muted">' + (paidOf(j) > 0 ? ('입금 ' + won(paidOf(j))) : '입금 없음') + '</div></div></div>'
+      + '<div class="tags"><span class="tag">보관</span><span class="tag">약속일 ' + fmtDate(j.due) + '</span>'
+      + (overOf(j) > 0 ? '<span class="tag over">초과 입금 +' + wonT(overOf(j)) + '</span>' : '')
+      + '<span class="tag blue">입금 내역 ' + (j.payments || []).length + '건</span></div>'
+      + '<div class="btnrow">'
+      + '<button class="btn light" type="button" data-act="restoreJob" data-id="' + esc(j.id) + '">복원</button>'
+      + '<button class="btn danger" type="button" data-act="forceDelOpen" data-id="' + esc(j.id) + '">완전 삭제</button>'
+      + '</div></div>';
+  }).join('') : '<div class="muted" style="margin-top:10px">보관된 현장이 없습니다.</div>';
+}
+function renderAll(){
+  renderHome();
+  renderRecent();
+  if($('view-manage').classList.contains('on')) renderManage();
+}
+function go(tab){
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('on', v.id === 'view-' + tab); });
+  document.querySelectorAll('nav button').forEach(function(b){
+    var on = b.getAttribute('data-tab') === tab;
+    b.classList.toggle('on', on);
+    if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  if(tab === 'home') renderHome();
+  if(tab === 'add') renderRecent();
+  if(tab === 'manage') renderManage();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 등록 ---------- */
+function addJob(){
+  hideErr('addErr');
+  var client = $('f-client').value.trim();
+  var site = $('f-site').value.trim();
+  var amount = Math.round(Number($('f-amount').value));
+  var due = $('f-due').value;
+  if(!client) return showErr('addErr','거래처를 입력해 주세요.');
+  if(!site) return showErr('addErr','현장을 한 줄로 입력해 주세요.');
+  if(!isFinite(amount) || amount <= 0) return showErr('addErr','받을 금액을 1원 이상 숫자로 입력해 주세요.');
+  if(!validDate(due)) return showErr('addErr','받기로 한 날을 선택해 주세요.');
+  var at = new Date().toISOString();
+  state.jobs.push({
+    id: uid(), client: client, site: site, amount: amount, paid: 0,
+    due: due, originalDue: due, repeat: $('f-repeat').checked,
+    history: [{at: at, text: '등록 · 약속일 ' + fmtDate(due)}],
+    sent: [], payments: [], archived: false, archivedAt: null, created: at
+  });
+  persist();
+  $('f-client').value = ''; $('f-site').value = ''; $('f-amount').value = '';
+  $('f-repeat').checked = false; $('f-due').value = todayStr();
+  renderAll();
+  go('home');
+  toast('등록 완료 · 총 미수금 ' + won(totalOpen()));
+}
+
+/* ---------- 3단계 독촉 ---------- */
+function remindText(j, step){
+  var amt = wonT(bal(j));
+  if(step === 1){
+    return '안녕하세요, ' + j.client + '님.\n'
+      + j.site + ' 건으로 연락드립니다.\n'
+      + '잔금 ' + amt + ' 입금을 ' + fmtDate(j.due) + '까지로 알고 있는데, 일정에 문제 없으실까요?\n'
+      + '어려우시면 편하신 날짜를 알려주세요. 그날로 맞춰 두겠습니다.\n'
+      + '감사합니다.';
+  }
+  if(step === 2){
+    return '안녕하세요, ' + j.client + '님.\n'
+      + j.site + ' 건 잔금 ' + amt + ', ' + fmtDate(j.due) + '까지 입금받기로 했던 건이 아직 확인되지 않아 연락드립니다.\n'
+      + '혹시 일정이 밀리고 있는지, 언제쯤 가능하실지 알려주시면 감사하겠습니다.\n'
+      + '번거롭게 해서 죄송합니다.';
+  }
+  return '안녕하세요, ' + j.client + '님.\n'
+    + j.site + ' 건 잔금 ' + amt + ' 정산 일정을 정리하려고 연락드립니다.\n'
+    + '처음 약속일(' + fmtDate(j.originalDue) + ') 이후 일정이 여러 번 조정되어, 이번에는 날짜를 확정하고 싶습니다.\n'
+    + '이번 주 안에 입금 가능한 날짜를 회신 주시면 그날로 정리해 두겠습니다.\n'
+    + '감사합니다.';
+}
+var STEP_LABEL = {1:'첫 일정 확인', 2:'약속일 경과 재확인', 3:'정산 일정 요청'};
+
+function openRemind(id){
+  var j = getJob(id);
+  if(!j) return;
+  ui.jobId = id;
+  var sentCount = (j.sent || []).length;
+  ui.step = Math.min(3, sentCount + 1);
+  renderRemind();
+}
+function renderRemind(){
+  var j = getJob(ui.jobId);
+  if(!j){ closeSheet(); return; }
+  var step = ui.step;
+  var tabs = [1,2,3].map(function(n){
+    return '<button class="step' + (n === step ? ' on' : '') + '" type="button" data-act="remindStep" data-step="' + n + '">' + n + '단계</button>';
+  }).join('');
+  var body = '<div class="stepnote">문자를 대신 보내지 않습니다. 복사해서 사장님 카톡·문자로 직접 보내세요.</div>'
+    + '<div class="steptabs" role="tablist">' + tabs + '</div>'
+    + '<div class="steplabel">' + step + '단계 · ' + STEP_LABEL[step] + '</div>'
+    + '<div class="msgbox" id="msgText">' + esc(remindText(j, step)) + '</div>'
+    + '<div class="row2" style="margin-top:12px">'
+    + '<button class="btn primary" type="button" data-act="copy">문구 복사</button>'
+    + '<button class="btn light" type="button" data-act="sentStart">보냈다 기록</button>'
+    + '</div>'
+    + '<div id="sentForm"></div>';
+  openSheet('독촉 문구 · ' + j.client, body, '<button class="btn light" type="button" data-act="closeSheet">닫기</button>');
+}
+function copyText(text){
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return legacyCopy(text); });
+  }
+  return Promise.resolve(legacyCopy(text));
+}
+function legacyCopy(text){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.left = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = document.execCommand('copy');
+    ta.parentNode.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+function renderSentForm(){
+  var j = getJob(ui.jobId);
+  if(!j) return;
+  var def = lateDays(j) > 0 ? addDays(todayStr(), 7) : addDays(j.due, 7);
+  var box = $('sentForm');
+  if(!box) return;
+  box.innerHTML = '<label for="s-due">새 입금 약속일 (비우면 그대로)</label>'
+    + '<input id="s-due" type="date" value="' + def + '">'
+    + '<div class="chips">'
+    + '<button class="chip" type="button" data-act="sentChip" data-val="keep">그대로 두기</button>'
+    + '<button class="chip" type="button" data-act="sentChip" data-val="week">1주 뒤</button>'
+    + '<button class="chip" type="button" data-act="sentChip" data-val="eom">말일</button>'
+    + '</div>'
+    + '<label for="s-memo">메모 (선택)</label>'
+    + '<input id="s-memo" autocomplete="off" placeholder="예: 문자가면 바로 준다고 함">'
+    + '<div class="err" id="sentErr" hidden></div>'
+    + '<button class="btn primary wide" type="button" data-act="saveSent">보냈다 기록 저장</button>';
+  box.scrollIntoView({block:'nearest'});
+}
+function saveSent(){
+  var j = getJob(ui.jobId);
+  if(!j) return;
+  hideErr('sentErr');
+  var due = $('s-due') ? $('s-due').value : '';
+  var memo = $('s-memo') ? $('s-memo').value.trim() : '';
+  if(due && !validDate(due)) return showErr('sentErr','약속일 형식이 올바르지 않습니다.');
+  var at = new Date().toISOString();
+  j.sent.push({step: ui.step, at: at, text: remindText(j, ui.step), memo: memo});
+  j.history.push({at: at, text: '독촉 ' + ui.step + '단계 보냄' + (memo ? ' · ' + memo : '')});
+  var changed = !!(due && due !== j.due);
+  if(changed){
+    var from = j.due;
+    j.due = due;
+    j.history.push({at: at, text: '약속일 변경 ' + fmtDate(from) + ' → ' + fmtDate(due)});
+  }
+  persist(); renderAll(); closeSheet(); go('home');
+  toast(changed ? ('보낸 기록 저장 · 약속일을 ' + fmtDate(due) + '로 바꿨습니다') : '보낸 기록을 저장했습니다');
+}
+
+/* ---------- 입금 ---------- */
+function openPay(id){
+  var j = getJob(id);
+  if(!j) return;
+  ui.jobId = id;
+  var b = bal(j);
+  var body = '<div class="kv"><span>거래처</span><b>' + esc(j.client) + '</b></div>'
+    + '<div class="kv"><span>현장</span><b>' + esc(j.site) + '</b></div>'
+    + '<div class="kv"><span>청구 금액</span><b>' + won(j.amount) + '</b></div>'
+    + '<div class="kv"><span>남은 금액</span><b class="money">' + won(b) + '</b></div>'
+    + '<label for="payAmt">이번 입금액</label>'
+    + '<input id="payAmt" type="number" inputmode="numeric" min="1" step="1" value="' + b + '">'
+    + '<div class="chips">'
+    + '<button class="chip" type="button" data-act="payAll" data-amt="' + b + '">전액</button>'
+    + '<button class="chip" type="button" data-act="payHalf" data-amt="' + b + '">절반</button>'
+    + '</div>'
+    + '<div id="payOverWarn"></div>'
+    + '<div class="err" id="payErr" hidden></div>'
+    + '<div class="hint">부분 입금은 남은 금액에서 차감되고 목록에 \'부분 입금\' 표시가 남습니다. 입금 건은 입금 내역에 한 줄씩 쌓입니다.</div>';
+  openSheet('입금 처리 · ' + j.client, body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn primary" type="button" data-act="payConfirm" data-id="' + esc(j.id) + '">반영</button>');
+  refreshPayWarn();
+}
+function refreshPayWarn(){
+  var box = $('payOverWarn');
+  var el = $('payAmt');
+  if(!box || !el) return;
+  var j = getJob(ui.jobId);
+  if(!j){ box.innerHTML = ''; return; }
+  var n = Math.round(Number(el.value));
+  var b = bal(j);
+  if(isFinite(n) && n > b){
+    box.innerHTML = '<div class="warnbox red"><b>남은 금액보다 ' + won(n - b) + ' 많습니다.</b><br>실제로 더 받았다면 초과 입금으로 기록할 수 있습니다. 청구 금액 ' + won(j.amount) + '은 바뀌지 않고, 남은 금액은 0원으로 표시됩니다.</div>'
+      + '<label class="check" for="payOverOk"><input type="checkbox" id="payOverOk"> 초과 입금으로 기록합니다</label>';
+  }else{
+    box.innerHTML = '';
+  }
+}
+function payConfirm(id){
+  if(ui.applying) return;
+  var j = getJob(id);
+  if(!j) return;
+  hideErr('payErr');
+  var n = Math.round(Number($('payAmt').value));
+  var b = bal(j);
+  if(!isFinite(n) || n <= 0) return showErr('payErr','1원 이상 입력해 주세요.');
+  if(n > b){
+    var ok = $('payOverOk');
+    if(!ok || !ok.checked) return showErr('payErr','남은 금액(' + won(b) + ')보다 큽니다. 초과 입금으로 기록하려면 아래 확인에 체크해 주세요.');
+  }
+  ui.applying = true;
+  var at = new Date().toISOString();
+  j.payments.push({
+    id: uid('p'), amount: n, date: todayStr(), payer: '', memo: (n > b ? '초과 입금' : ''), at: at,
+    hash: null, cancelled: false, cancelledAt: null, cancelNote: '', legacy: false, movedFrom: null, movedTo: null
+  });
+  recalc(j);
+  var after = Math.max(0, b - n);
+  j.history.push({at: at, text: '입금 ' + won(n) + (n > b ? (' (초과 입금 +' + wonT(n - b) + ')') : '') + ' · 남은 ' + won(after)});
+  persist(); renderAll(); closeSheet(); go('home');
+  toast(n > b ? ('완납 처리 · 초과 입금 ' + wonT(n - b) + ' · 남은 0원')
+      : (after === 0 ? ('완납 처리했습니다 · ' + won(j.amount)) : ('입금 ' + won(n) + ' 반영 · 남은 ' + won(after))));
+}
+
+/* ---------- 약속일 / 이력 ---------- */
+function openPromise(id){
+  var j = getJob(id);
+  if(!j) return;
+  var body = '<div class="kv"><span>거래처</span><b>' + esc(j.client) + '</b></div>'
+    + '<div class="kv"><span>현재 약속일</span><b>' + fmtDate(j.due) + '</b></div>'
+    + '<label for="p-due">새 입금 약속일</label>'
+    + '<input id="p-due" type="date" value="' + j.due + '">'
+    + '<div class="chips">'
+    + '<button class="chip" type="button" data-act="promiseChip" data-val="today">오늘</button>'
+    + '<button class="chip" type="button" data-act="promiseChip" data-val="tomorrow">내일</button>'
+    + '<button class="chip" type="button" data-act="promiseChip" data-val="week">1주 뒤</button>'
+    + '<button class="chip" type="button" data-act="promiseChip" data-val="eom">말일</button>'
+    + '</div>'
+    + '<div class="err" id="promiseErr" hidden></div>'
+    + '<div class="hint">처음 약속일(' + fmtDate(j.originalDue) + ')은 이력에 남습니다.</div>';
+  openSheet('약속일 변경 · ' + j.client, body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn primary" type="button" data-act="promiseSave" data-id="' + esc(j.id) + '">저장</button>');
+}
+function promiseSave(id){
+  var j = getJob(id);
+  if(!j) return;
+  hideErr('promiseErr');
+  var v = $('p-due').value;
+  if(!validDate(v)) return showErr('promiseErr','약속일을 선택해 주세요.');
+  if(v === j.due){ closeSheet(); toast('약속일이 같아 바뀐 내용이 없습니다'); return; }
+  var at = new Date().toISOString();
+  var from = j.due;
+  j.due = v;
+  j.history.push({at: at, text: '약속일 변경 ' + fmtDate(from) + ' → ' + fmtDate(v)});
+  persist(); renderAll(); closeSheet(); go('home');
+  toast('약속일을 ' + fmtDate(v) + '로 바꿨습니다');
+}
+function openHistory(id){
+  var j = getJob(id);
+  if(!j) return;
+  var rows = j.history.slice().reverse().map(function(h){
+    return '<li><div class="h-text">' + esc(h.text) + '</div><div class="muted">' + fmtStamp(h.at) + '</div></li>';
+  }).join('');
+  var body = '<div class="kv"><span>처음 약속일</span><b>' + fmtDate(j.originalDue) + '</b></div>'
+    + '<div class="kv"><span>현재 약속일</span><b>' + fmtDate(j.due) + '</b></div>'
+    + '<div class="kv"><span>받은 금액</span><b>' + won(paidOf(j)) + ' / ' + won(j.amount) + '</b></div>'
+    + (overOf(j) > 0 ? '<div class="kv"><span>초과 입금</span><b>+' + wonT(overOf(j)) + '</b></div>' : '')
+    + '<div class="kv"><span>독촉 보낸 횟수</span><b>' + (j.sent ? j.sent.length : 0) + '회</b></div>'
+    + '<div class="cardhead" style="margin-top:14px">기록</div>'
+    + '<ul class="hist">' + rows + '</ul>';
+  openSheet('이력 · ' + j.client, body, '<button class="btn light" type="button" data-act="closeSheet">닫기</button>');
+}
+function openMore(id){
+  var j = getJob(id);
+  if(!j) return;
+  var st = statusOf(j);
+  var body = '<div class="kv"><span>거래처</span><b>' + esc(j.client) + '</b></div>'
+    + '<div class="kv"><span>현장</span><b>' + esc(j.site) + '</b></div>'
+    + '<div class="kv"><span>청구 금액</span><b>' + won(j.amount) + '</b></div>'
+    + '<div class="kv"><span>받은 금액</span><b>' + won(paidOf(j)) + '</b></div>'
+    + '<div class="kv"><span>남은 금액</span><b class="money">' + won(bal(j)) + '</b></div>'
+    + (overOf(j) > 0 ? '<div class="kv"><span>초과 입금</span><b>+' + wonT(overOf(j)) + '</b></div>' : '')
+    + '<div class="kv"><span>약속일</span><b>' + fmtDate(j.due) + '</b></div>'
+    + '<div class="kv"><span>상태</span><b>' + st + '</b></div>'
+    + '<button class="btn primary wide" type="button" data-act="editJob" data-id="' + esc(j.id) + '">정보 수정</button>'
+    + '<button class="btn light wide" type="button" data-act="payments" data-id="' + esc(j.id) + '">입금 내역 ' + (j.payments || []).length + '건</button>'
+    + '<button class="btn light wide" type="button" data-act="promise" data-id="' + esc(j.id) + '">약속일 변경</button>'
+    + '<button class="btn light wide" type="button" data-act="history" data-id="' + esc(j.id) + '">이력 보기</button>'
+    + '<button class="btn light wide" type="button" data-act="remind" data-id="' + esc(j.id) + '">독촉 문구</button>'
+    + (bal(j) <= 0 ? '<button class="btn light wide" type="button" data-act="undoDone" data-id="' + esc(j.id) + '">완납 취소</button>' : '')
+    + '<button class="btn danger wide" type="button" data-act="delJob" data-id="' + esc(j.id) + '">' + ((j.payments || []).length ? '보관 / 삭제' : '현장 삭제') + '</button>';
+  openSheet(j.client + ' · 현장 관리', body, '<button class="btn light" type="button" data-act="closeSheet">닫기</button>');
+}
+
+/* ---------- ① 현장 정보 수정 ---------- */
+function openEdit(id){
+  var j = getJob(id);
+  if(!j) return;
+  var body = '<div class="card" style="margin:0 0 6px;padding:12px">'
+    + '<div class="kv"><span>지금 받은 금액</span><b>' + won(paidOf(j)) + '</b></div>'
+    + '<div class="kv"><span>지금 청구 금액</span><b>' + won(j.amount) + '</b></div>'
+    + '<div class="kv"><span>남은 금액</span><b>' + won(bal(j)) + '</b></div>'
+    + '</div>'
+    + '<label for="e-client">거래처명 *</label>'
+    + '<input id="e-client" autocomplete="off" value="' + esc(j.client) + '">'
+    + '<label for="e-site">현장명 *</label>'
+    + '<input id="e-site" autocomplete="off" value="' + esc(j.site) + '">'
+    + '<label for="e-amount">청구 금액 *</label>'
+    + '<input id="e-amount" type="number" inputmode="numeric" min="1" step="1" value="' + j.amount + '">'
+    + '<label for="e-due">입금 약속일 *</label>'
+    + '<input id="e-due" type="date" value="' + j.due + '">'
+    + '<div class="hint">처음 약속일: ' + fmtDate(j.originalDue) + ' · 수정해도 처음 약속일은 그대로 남습니다.</div>'
+    + '<label class="check" for="e-repeat"><input type="checkbox" id="e-repeat"' + (j.repeat ? ' checked' : '') + '> 매달 반복 청구</label>'
+    + '<div id="editWarn"></div>'
+    + '<div class="err" id="editErr" hidden></div>'
+    + '<div class="hint">저장 전에 바뀌는 내용을 한 번 더 확인합니다.</div>';
+  openSheet('현장 정보 수정 · ' + j.client, body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn primary" type="button" data-act="editReview" data-id="' + esc(j.id) + '">수정 내용 확인</button>');
+  refreshEditWarn();
+}
+function refreshEditWarn(){
+  var box = $('editWarn');
+  var amtEl = $('e-amount');
+  if(!box || !amtEl) return;
+  var job = currentEditJob();
+  if(!job){ box.innerHTML = ''; return; }
+  var amt = Math.round(Number(amtEl.value));
+  if(!isFinite(amt) || amt <= 0){ box.innerHTML = ''; return; }
+  var paid = paidOf(job);
+  if(paid > 0 && amt < paid){
+    box.innerHTML = '<div class="warnbox red"><b>이미 받은 금액보다 청구 금액이 적습니다.</b><br>'
+      + '받은 금액 ' + won(paid) + ' · 바꾸려는 청구 금액 ' + won(amt) + ' → 초과분 ' + won(paid - amt) + '은 \'초과 입금\'으로 표시됩니다.<br>'
+      + '입금 기록은 지우지 않습니다. 계속하려면 확인에 체크하고 저장하세요.</div>'
+      + '<label class="check" for="e-force"><input type="checkbox" id="e-force"> 위 내용을 확인했습니다</label>';
+  }else{
+    box.innerHTML = '';
+  }
+}
+function currentEditJob(){
+  var el = $('sheetBody').querySelector('#e-client');
+  if(!el) return null;
+  var id = $('sheetFoot').querySelector('[data-act="editReview"]');
+  if(!id) return null;
+  return getJob(id.getAttribute('data-id'));
+}
+function editReview(id){
+  var j = getJob(id);
+  if(!j) return;
+  hideErr('editErr');
+  var client = $('e-client').value.trim();
+  var site = $('e-site').value.trim();
+  var amount = Math.round(Number($('e-amount').value));
+  var due = $('e-due').value;
+  var repeat = $('e-repeat').checked;
+  if(!client) return showErr('editErr','거래처명을 입력해 주세요.');
+  if(!site) return showErr('editErr','현장명을 한 줄로 입력해 주세요.');
+  if(!isFinite(amount) || amount <= 0) return showErr('editErr','청구 금액을 1원 이상 숫자로 입력해 주세요.');
+  if(!validDate(due)) return showErr('editErr','입금 약속일을 선택해 주세요.');
+  var forced = false;
+  if(amount < paidOf(j)){
+    var f = $('e-force');
+    if(!f || !f.checked){
+      refreshEditWarn();
+      showErr('editErr','이미 받은 금액(' + won(paidOf(j)) + ')보다 청구 금액이 적습니다. 아래 확인에 체크해야 저장할 수 있습니다.');
+      var w = $('e-force');
+      if(w) w.scrollIntoView({block:'nearest'});
+      return;
+    }
+    forced = true;
+  }
+  var changes = [];
+  if(client !== j.client) changes.push({k:'거래처명', from:j.client, to:client});
+  if(site !== j.site) changes.push({k:'현장명', from:j.site, to:site});
+  if(amount !== j.amount) changes.push({k:'청구 금액', from:won(j.amount), to:won(amount)});
+  if(due !== j.due) changes.push({k:'입금 약속일', from:fmtDate(j.due), to:fmtDate(due)});
+  if(repeat !== !!j.repeat) changes.push({k:'매달 반복', from:(j.repeat ? '켜짐' : '꺼짐'), to:(repeat ? '켜짐' : '꺼짐')});
+  if(!changes.length){ closeSheet(); toast('바뀐 내용이 없습니다'); return; }
+  ui.pendingEdit = {id:id, patch:{client:client, site:site, amount:amount, due:due, repeat:repeat}, forced:forced, changes:changes};
+  var rows = changes.map(function(c){
+    return '<div class="kv"><span>' + esc(c.k) + '</span><b>' + esc(c.from) + ' → ' + esc(c.to) + '</b></div>';
+  }).join('');
+  var warn = '';
+  if(amount < paidOf(j)){
+    warn = '<div class="warnbox red"><b>청구 금액이 받은 금액보다 적습니다.</b><br>'
+      + '받은 금액 ' + won(paidOf(j)) + '은 그대로 두고, 초과분 ' + won(paidOf(j) - amount) + '을 \'초과 입금\'으로 표시합니다. 입금 기록은 삭제되지 않습니다.</div>';
+  }
+  var body = warn
+    + '<div class="card" style="margin:0;padding:12px">' + rows + '</div>'
+    + '<div class="hint">저장하면 이력에 \'정보 수정\'으로 남고, 처음 약속일(' + fmtDate(j.originalDue) + ')은 바뀌지 않습니다.'
+    + (paidOf(j) > 0 ? ' 받은 금액 ' + won(paidOf(j)) + '도 그대로 유지됩니다.' : '') + '</div>';
+  openSheet('수정 내용 확인', body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn primary" type="button" data-act="editSave" data-id="' + esc(j.id) + '">저장</button>');
+}
+function editSave(id){
+  var pe = ui.pendingEdit;
+  var j = getJob(id);
+  if(!pe || !j || pe.id !== id){ closeSheet(); return; }
+  var p = pe.patch;
+  if(!p.client || !p.site || !(p.amount > 0) || !validDate(p.due)){ closeSheet(); toast('저장하지 못했습니다 · 입력값을 확인해 주세요'); return; }
+  if(p.amount < paidOf(j) && !pe.forced){ closeSheet(); toast('이미 받은 금액보다 청구 금액이 적어 저장하지 않았습니다'); return; }
+  var at = new Date().toISOString();
+  var parts = [];
+  if(p.client !== j.client) parts.push('거래처명 ' + j.client + ' → ' + p.client);
+  if(p.site !== j.site) parts.push('현장명 ' + j.site + ' → ' + p.site);
+  if(p.amount !== j.amount) parts.push('청구 금액 ' + won(j.amount) + ' → ' + won(p.amount));
+  if(p.due !== j.due) parts.push('약속일 ' + fmtDate(j.due) + ' → ' + fmtDate(p.due));
+  if(p.repeat !== !!j.repeat) parts.push('매달 반복 ' + (p.repeat ? '켜짐' : '꺼짐'));
+  if(!parts.length){ closeSheet(); toast('바뀐 내용이 없습니다'); return; }
+  j.client = p.client; j.site = p.site; j.amount = p.amount; j.due = p.due; j.repeat = p.repeat;
+  /* originalDue는 처음 값 그대로 둔다 */
+  recalc(j);
+  j.history.push({at: at, text: '정보 수정 · ' + parts.join(' / ')});
+  persist(); closeSheet(); renderAll(); go('home');
+  toast('현장 정보를 수정했습니다' + (overOf(j) > 0 ? (' · 초과 입금 +' + wonT(overOf(j))) : ''));
+}
+
+/* ---------- ② 완납 취소 ---------- */
+function openUndoDone(id){
+  var j = getJob(id);
+  if(!j) return;
+  var act = activePayments(j);
+  if(!act.length){
+    closeSheet();
+    toast('취소할 입금 내역이 없습니다');
+    return;
+  }
+  if(bal(j) > 0){
+    closeSheet();
+    toast('이미 미수 상태입니다 · 남은 ' + won(bal(j)));
+    return;
+  }
+  var picks = act.map(function(p, i){
+    var bits = [won(p.amount), fmtDate(p.date)];
+    if(p.payer) bits.push(p.payer);
+    if(p.memo) bits.push(p.memo);
+    return '<label class="pick"><input type="radio" name="undoPick" value="' + esc(p.id) + '"' + (i === act.length - 1 ? ' checked' : '') + '>'
+      + '<span><b>' + esc(bits.join(' · ')) + '</b>' + (i === act.length - 1 ? '<br><span class="muted">마지막 입금 건</span>' : '') + '</span></label>';
+  }).join('');
+  var body = '<div class="kv"><span>거래처</span><b>' + esc(j.client) + '</b></div>'
+    + '<div class="kv"><span>현장</span><b>' + esc(j.site) + '</b></div>'
+    + '<div class="kv"><span>청구 금액</span><b>' + won(j.amount) + '</b></div>'
+    + '<div class="kv"><span>받은 금액</span><b>' + won(paidOf(j)) + '</b></div>'
+    + (overOf(j) > 0 ? '<div class="kv"><span>초과 입금</span><b>+' + wonT(overOf(j)) + '</b></div>' : '')
+    + '<div class="warnbox">취소할 입금 건을 고르세요. <b>입금 내역은 삭제하지 않고 \'취소됨\' 표시만 남깁니다.</b><br>취소하면 그 금액만큼 미수금이 다시 생깁니다.</div>'
+    + '<div class="cardhead" style="margin-top:10px">입금 내역 ' + act.length + '건 중 선택</div>'
+    + picks;
+  openSheet('완납 취소 · ' + j.client, body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn danger" type="button" data-act="undoConfirm" data-id="' + esc(j.id) + '">완납 취소</button>');
+}
+function undoConfirm(id){
+  var j = getJob(id);
+  if(!j) return;
+  var picked = document.querySelector('input[name="undoPick"]:checked');
+  var p = picked ? getPayment(j, picked.value) : null;
+  if(!p || p.cancelled){ closeSheet(); toast('취소할 입금 건을 찾지 못했습니다'); return; }
+  var at = new Date().toISOString();
+  p.cancelled = true;
+  p.cancelledAt = at;
+  p.cancelNote = '완납 취소';
+  recalc(j);
+  j.history.push({at: at, text: '완납 취소 · 입금 ' + won(p.amount) + ' 취소(기록 보존) · 남은 ' + won(bal(j))});
+  persist(); closeSheet(); renderAll(); go('home');
+  toast('완납을 취소했습니다 · 남은 미수금 ' + won(bal(j)) + ' · 입금 ' + (j.payments || []).length + '건 기록 유지');
+}
+
+/* ---------- ③ 입금 내역 정정 ---------- */
+function openPayments(id){
+  var j = getJob(id);
+  if(!j) return;
+  var list = (j.payments || []).slice().reverse();
+  var rows = list.length ? list.map(function(p){
+    var tags = p.cancelled ? '<span class="tag red">취소됨</span>' : '<span class="tag green">반영됨</span>';
+    if(p.legacy) tags += '<span class="tag">이전 기록</span>';
+    if(p.hash) tags += '<span class="tag blue">문자 반영</span>';
+    if(p.movedFrom) tags += '<span class="tag amber">옮겨온 입금</span>';
+    if(p.movedTo) tags += '<span class="tag amber">옮긴 입금</span>';
+    var bits = [fmtDate(p.date)];
+    if(p.payer) bits.push(p.payer);
+    if(p.memo) bits.push(p.memo);
+    var extra = '';
+    if(p.cancelled && p.cancelNote) extra += '<div class="muted" style="margin-top:6px">취소 사유: ' + esc(p.cancelNote) + (p.cancelledAt ? (' · ' + fmtStamp(p.cancelledAt)) : '') + '</div>';
+    if(p.movedTo) extra += '<div class="muted" style="margin-top:6px">→ ' + esc(p.movedTo.client) + ' ' + esc(p.movedTo.site) + '(으)로 이동</div>';
+    if(p.movedFrom) extra += '<div class="muted" style="margin-top:6px">← ' + esc(p.movedFrom.client) + ' ' + esc(p.movedFrom.site) + '에서 이동</div>';
+    return '<div class="cand" data-pay="' + esc(p.id) + '">'
+      + '<div class="jobtop"><div class="jobwho"><b class="money">' + won(p.amount) + '</b>'
+      + '<div class="muted site">' + esc(bits.join(' · ')) + '</div></div>'
+      + '<div class="jobamt">' + tags + '</div></div>'
+      + extra
+      + (p.cancelled ? '' : '<button class="btn light wide" type="button" data-act="payEdit" data-id="' + esc(j.id) + '" data-pid="' + esc(p.id) + '">정정</button>')
+      + '</div>';
+  }).join('') : '<div class="empty">입금 내역이 없습니다.</div>';
+  var body = '<div class="kv"><span>거래처</span><b>' + esc(j.client) + '</b></div>'
+    + '<div class="kv"><span>청구 금액</span><b>' + won(j.amount) + '</b></div>'
+    + '<div class="kv"><span>받은 금액(취소 제외)</span><b>' + won(paidOf(j)) + '</b></div>'
+    + '<div class="kv"><span>남은 금액</span><b>' + won(bal(j)) + '</b></div>'
+    + (overOf(j) > 0 ? '<div class="kv"><span>초과 입금</span><b>+' + wonT(overOf(j)) + '</b></div>' : '')
+    + '<div class="hint">입금액·입금일·입금자명·메모를 고치거나, 잘못 연결된 입금을 다른 현장으로 옮길 수 있습니다. 취소된 기록도 목록에 남습니다.</div>'
+    + rows;
+  openSheet('입금 내역 · ' + j.client, body, '<button class="btn light" type="button" data-act="closeSheet">닫기</button>');
+}
+function openPayEdit(jid, pid){
+  var j = getJob(jid);
+  var p = getPayment(j, pid);
+  if(!j || !p || p.cancelled){ closeSheet(); toast('정정할 입금 건을 찾지 못했습니다'); return; }
+  var opts = ['<option value="">이 현장에 그대로</option>'];
+  state.jobs.filter(function(x){ return x.id !== j.id && !x.archived; }).forEach(function(x){
+    opts.push('<option value="' + esc(x.id) + '">' + esc(x.client) + ' · ' + esc(x.site) + ' (남은 ' + won(bal(x)) + ')</option>');
+  });
+  var body = '<div class="kv"><span>지금 현장</span><b>' + esc(j.client) + ' / ' + esc(j.site) + '</b></div>'
+    + '<label for="pm-amount">입금액 *</label>'
+    + '<input id="pm-amount" type="number" inputmode="numeric" min="1" step="1" value="' + p.amount + '">'
+    + '<label for="pm-date">입금일 *</label>'
+    + '<input id="pm-date" type="date" value="' + p.date + '">'
+    + '<label for="pm-payer">입금자명</label>'
+    + '<input id="pm-payer" autocomplete="off" value="' + esc(p.payer) + '" placeholder="예: 홍길동">'
+    + '<label for="pm-memo">메모</label>'
+    + '<input id="pm-memo" autocomplete="off" value="' + esc(p.memo) + '" placeholder="예: 계좌이체">'
+    + '<label for="pm-move">다른 현장으로 이동</label>'
+    + '<select id="pm-move">' + opts.join('') + '</select>'
+    + '<div class="hint">이동하면 이 현장의 입금은 \'취소됨\'으로 기록을 남기고, 고른 현장에 같은 금액의 입금이 새로 생깁니다. 합계가 두 번 더해지지 않습니다.</div>'
+    + '<div class="err" id="pmErr" hidden></div>';
+  openSheet('입금 내역 정정 · ' + won(p.amount), body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn primary" type="button" data-act="pmReview" data-id="' + esc(j.id) + '" data-pid="' + esc(p.id) + '">정정 내용 확인</button>');
+}
+function pmReview(jid, pid){
+  var j = getJob(jid);
+  var p = getPayment(j, pid);
+  if(!j || !p || p.cancelled){ closeSheet(); toast('정정할 입금 건을 찾지 못했습니다'); return; }
+  hideErr('pmErr');
+  var amount = Math.round(Number($('pm-amount').value));
+  var date = $('pm-date').value;
+  var payer = $('pm-payer').value.trim().slice(0, 40);
+  var memo = $('pm-memo').value.trim().slice(0, 80);
+  var targetId = $('pm-move').value || j.id;
+  if(!isFinite(amount) || amount <= 0) return showErr('pmErr','입금액을 1원 이상 숫자로 입력해 주세요.');
+  if(!validDate(date)) return showErr('pmErr','입금일을 선택해 주세요.');
+  var target = getJob(targetId);
+  if(!target) return showErr('pmErr','이동할 현장을 찾지 못했습니다.');
+  if(targetId === j.id){
+    var others = activePayments(j).reduce(function(s,x){ return s + (x.id === p.id ? 0 : x.amount); }, 0);
+    /* 이미 초과 입금 상태인 건은 금액을 늘리지 않는 선에서 그대로 고칠 수 있게 한다 */
+    var limit = Math.max(j.amount - others, p.amount);
+    if(amount > limit){
+      return showErr('pmErr','청구 금액 ' + won(j.amount) + '을 넘습니다. 이 입금 건에 넣을 수 있는 금액은 ' + won(Math.max(0, limit)) + '까지입니다.');
+    }
+  }else{
+    if(target.archived) return showErr('pmErr','보관된 현장으로는 옮길 수 없습니다.');
+    var room = bal(target);
+    if(amount > room){
+      return showErr('pmErr','\'' + target.client + '\' 현장의 남은 금액(' + won(room) + ')보다 큽니다. 금액을 줄이거나 다른 현장을 고르세요.');
+    }
+  }
+  var rows = [];
+  if(amount !== p.amount) rows.push({k:'입금액', from:won(p.amount), to:won(amount)});
+  if(date !== p.date) rows.push({k:'입금일', from:fmtDate(p.date), to:fmtDate(date)});
+  if(payer !== p.payer) rows.push({k:'입금자명', from:(p.payer || '없음'), to:(payer || '없음')});
+  if(memo !== p.memo) rows.push({k:'메모', from:(p.memo || '없음'), to:(memo || '없음')});
+  if(targetId !== j.id) rows.push({k:'연결 현장', from:(j.client + ' / ' + j.site), to:(target.client + ' / ' + target.site)});
+  if(!rows.length){ closeSheet(); toast('바뀐 내용이 없습니다'); return; }
+  ui.pendingPay = {jid:jid, pid:pid, amount:amount, date:date, payer:payer, memo:memo, targetId:targetId};
+  var html = rows.map(function(r){
+    return '<div class="kv"><span>' + esc(r.k) + '</span><b>' + esc(r.from) + ' → ' + esc(r.to) + '</b></div>';
+  }).join('');
+  var othersSum = activePayments(j).reduce(function(s,x){ return s + (x.id === p.id ? 0 : x.amount); }, 0);
+  var afterSelf = targetId === j.id ? (j.amount - (othersSum + amount)) : bal(target) - amount;
+  var overAfter = targetId === j.id ? Math.max(0, (othersSum + amount) - j.amount) : Math.max(0, amount - bal(target));
+  var body = '<div class="card" style="margin:0;padding:12px">' + html + '</div>'
+    + '<div class="kv"><span>정정 후 남은 금액</span><b>' + won(Math.max(0, afterSelf)) + '</b></div>'
+    + (overAfter > 0 ? '<div class="kv"><span>정정 후 초과 입금</span><b>+' + wonT(overAfter) + '</b></div>' : '')
+    + (targetId !== j.id ? '<div class="warnbox">이 현장(' + esc(j.client) + ')의 이 입금은 <b>취소 표시</b>로 남고, \'' + esc(target.client) + '\' 현장에 같은 금액이 새로 기록됩니다.</div>' : '')
+    + '<div class="hint">저장하면 잔액과 완납 상태를 자동으로 다시 계산합니다. 같은 입금이 두 번 더해지지 않습니다.</div>';
+  openSheet('입금 내역 정정 확인', body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn primary" type="button" data-act="pmSave" data-id="' + esc(jid) + '" data-pid="' + esc(pid) + '">저장</button>');
+}
+function pmSave(jid, pid){
+  var pp = ui.pendingPay;
+  var j = getJob(jid);
+  var p = getPayment(j, pid);
+  if(!pp || !j || !p || pp.jid !== jid || pp.pid !== pid){ closeSheet(); return; }
+  var target = getJob(pp.targetId);
+  if(!target){ closeSheet(); toast('이동할 현장을 찾지 못했습니다'); return; }
+  var at = new Date().toISOString();
+  if(pp.targetId === j.id){
+    var others = activePayments(j).reduce(function(s,x){ return s + (x.id === p.id ? 0 : x.amount); }, 0);
+    if(pp.amount > Math.max(j.amount - others, p.amount)){ closeSheet(); toast('청구 금액을 넘어 저장하지 못했습니다'); return; }
+    var parts = [];
+    if(pp.amount !== p.amount) parts.push('입금액 ' + won(p.amount) + ' → ' + won(pp.amount));
+    if(pp.date !== p.date) parts.push('입금일 ' + fmtDate(p.date) + ' → ' + fmtDate(pp.date));
+    if(pp.payer !== p.payer) parts.push('입금자명 ' + (p.payer || '없음') + ' → ' + (pp.payer || '없음'));
+    if(pp.memo !== p.memo) parts.push('메모 ' + (p.memo || '없음') + ' → ' + (pp.memo || '없음'));
+    p.amount = pp.amount; p.date = pp.date; p.payer = pp.payer; p.memo = pp.memo;
+    recalc(j);
+    j.history.push({at: at, text: '입금 내역 정정 · ' + parts.join(' / ') + ' · 남은 ' + won(bal(j))});
+    persist(); closeSheet(); renderAll(); go('home');
+    toast('입금 내역을 정정했습니다 · 남은 ' + won(bal(j)) + (bal(j) <= 0 ? ' (완납)' : ''));
+    return;
+  }
+  if(pp.amount > bal(target)){ closeSheet(); toast('이동할 현장의 남은 금액보다 커서 저장하지 못했습니다'); return; }
+  p.cancelled = true;
+  p.cancelledAt = at;
+  p.cancelNote = '다른 현장으로 이동';
+  var newId = uid('p');
+  p.movedTo = {jobId: target.id, client: target.client, site: target.site, paymentId: newId};
+  target.payments.push({
+    id: newId, amount: pp.amount, date: pp.date, payer: pp.payer, memo: pp.memo, at: at,
+    hash: p.hash, cancelled: false, cancelledAt: null, cancelNote: '', legacy: false,
+    movedFrom: {jobId: j.id, client: j.client, site: j.site, paymentId: p.id},
+    movedTo: null
+  });
+  recalc(j); recalc(target);
+  j.history.push({at: at, text: '입금 내역 이동 · ' + won(pp.amount) + ' → ' + target.client + ' / ' + target.site + ' · 남은 ' + won(bal(j))});
+  target.history.push({at: at, text: '입금 내역 이동 · ' + j.client + ' / ' + j.site + '에서 ' + won(pp.amount) + ' 옮겨옴 · 남은 ' + won(bal(target))});
+  persist(); closeSheet(); renderAll(); go('home');
+  toast('입금 내역을 ' + target.client + ' 현장으로 옮겼습니다 · 남은 ' + won(bal(target)));
+}
+
+/* ---------- ④ 삭제 / 보관 / 복구 ---------- */
+function openRemove(id){
+  var j = getJob(id);
+  if(!j) return;
+  var payCount = (j.payments || []).length;
+  var base = '<div class="kv"><span>거래처명</span><b>' + esc(j.client) + '</b></div>'
+    + '<div class="kv"><span>현장명</span><b>' + esc(j.site) + '</b></div>'
+    + '<div class="kv"><span>청구 금액</span><b>' + won(j.amount) + '</b></div>'
+    + '<div class="kv"><span>받은 금액</span><b>' + won(paidOf(j)) + '</b></div>'
+    + '<div class="kv"><span>입금 내역</span><b>' + payCount + '건</b></div>';
+  if(payCount > 0){
+    var body = base
+      + '<div class="warnbox"><b>입금 내역이 있는 현장입니다.</b><br>그냥 지우면 받은 기록까지 사라집니다. <b>보관</b>하면 목록·총 미수금에서만 빠지고, 관리 &gt; 보관함에서 언제든 복원할 수 있습니다.</div>'
+      + '<button class="btn primary wide" type="button" data-act="archiveJob" data-id="' + esc(j.id) + '">보관하기 (복구 가능)</button>'
+      + '<div class="hint" style="text-align:center">기록까지 완전히 지우려면 <button class="linkbtn" type="button" data-act="forceDelOpen" data-id="' + esc(j.id) + '">완전 삭제</button> (한 번 더 확인)</div>';
+    openSheet('보관 / 삭제', body, '<button class="btn light" type="button" data-act="closeSheet">취소</button>');
+    return;
+  }
+  var body2 = base
+    + '<div class="warnbox"><b>이 현장을 목록에서 지웁니다.</b><br>입금 내역이 없어 바로 삭제할 수 있습니다. 되돌릴 수 없습니다.</div>'
+    + '<div class="hint">나중에 다시 볼 필요가 있을 수 있으면 보관을 고르세요. 보관함에서 복원할 수 있습니다.</div>'
+    + '<button class="btn light wide" type="button" data-act="archiveJob" data-id="' + esc(j.id) + '">보관하기 (복구 가능)</button>';
+  openSheet('현장 삭제', body2,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn danger" type="button" data-act="delConfirm" data-id="' + esc(j.id) + '">삭제</button>');
+}
+function archiveJob(id){
+  var j = getJob(id);
+  if(!j) return;
+  j.archived = true;
+  j.archivedAt = new Date().toISOString();
+  j.history.push({at: j.archivedAt, text: '보관함으로 이동 · 복구 가능'});
+  persist(); closeSheet(); renderAll(); go('home');
+  toast('보관했습니다 · 관리 > 보관함에서 복원할 수 있습니다');
+}
+function openForceDelete(id){
+  var j = getJob(id);
+  if(!j) return;
+  var payCount = (j.payments || []).length;
+  var body = '<div class="kv"><span>거래처명</span><b>' + esc(j.client) + '</b></div>'
+    + '<div class="kv"><span>현장명</span><b>' + esc(j.site) + '</b></div>'
+    + '<div class="kv"><span>청구 금액</span><b>' + won(j.amount) + '</b></div>'
+    + '<div class="kv"><span>받은 금액</span><b>' + won(paidOf(j)) + '</b></div>'
+    + '<div class="warnbox red"><b>완전 삭제는 되돌릴 수 없습니다.</b><br>입금 내역 ' + payCount + '건과 이력이 함께 사라집니다.'
+    + (payCount > 0 ? '<br>보관을 고르면 기록을 남긴 채 목록에서만 뺄 수 있습니다.' : '') + '</div>'
+    + '<label class="check" for="forceDelOk"><input type="checkbox" id="forceDelOk"> 위 내용을 확인했고, 완전히 삭제합니다</label>'
+    + '<div class="hint">체크해야 삭제 버튼이 열립니다.</div>';
+  openSheet('완전 삭제 확인', body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn danger" type="button" data-act="forceDelConfirm" data-id="' + esc(j.id) + '" disabled>완전 삭제</button>');
+}
+function deleteForever(id){
+  var j = getJob(id);
+  if(!j) return;
+  state.jobs = state.jobs.filter(function(x){ return x.id !== id; });
+  persist(); closeSheet(); renderAll(); go('home');
+  toast('현장을 완전히 삭제했습니다');
+}
+function restoreJob(id){
+  var j = getJob(id);
+  if(!j) return;
+  j.archived = false;
+  j.archivedAt = null;
+  j.history.push({at: new Date().toISOString(), text: '보관함에서 복원'});
+  persist(); renderAll(); go('home');
+  toast('현장을 복원했습니다 · 총 미수금 ' + won(totalOpen()));
+}
+
+function openDone(){
+  var done = doneJobs();
+  var over = done.filter(function(j){ return overOf(j) > 0; });
+  var body = done.length ? done.map(function(j){
+    var o = overOf(j);
+    var tags = '<span class="tag green">완납</span>';
+    if(o > 0) tags += '<span class="tag over">초과 입금 +' + wonT(o) + '</span>';
+    tags += '<span class="tag">' + fmtDate(j.due) + '</span>'
+      + '<span class="tag blue">입금 ' + (j.payments || []).length + '건</span>';
+    return '<div class="cand" data-done="' + esc(j.id) + '"><div class="jobtop"><div class="jobwho"><b class="client">' + esc(j.client) + '</b>'
+      + '<div class="muted site">' + esc(j.site) + '</div></div>'
+      + '<div class="jobamt"><div class="money">' + won(0) + '</div>'
+      + '<div class="muted">남은 금액</div></div></div>'
+      + '<div class="tags">' + tags + '</div>'
+      + '<div class="muted meta">청구 ' + won(j.amount) + ' · 입금 ' + won(paidOf(j))
+      + (o > 0 ? ' · <b>초과 ' + wonT(o) + '</b>' : '') + '</div>'
+      + '<div class="btnrow">'
+      + '<button class="jbtn" type="button" data-act="more" data-id="' + esc(j.id) + '">상세</button>'
+      + '<button class="jbtn" type="button" data-act="history" data-id="' + esc(j.id) + '">이력</button>'
+      + '<button class="jbtn" type="button" data-act="payments" data-id="' + esc(j.id) + '">입금 내역</button>'
+      + '<button class="jbtn" type="button" data-act="editJob" data-id="' + esc(j.id) + '">정보 수정</button>'
+      + '<button class="jbtn primary" type="button" data-act="undoDone" data-id="' + esc(j.id) + '">완납 취소</button>'
+      + '</div></div>';
+  }).join('') : '<div class="empty">완납된 현장이 없습니다.</div>';
+  openSheet('완납된 현장 ' + done.length + '건' + (over.length ? ' · 초과 입금 ' + over.length + '건' : ''),
+    body, '<button class="btn light" type="button" data-act="closeSheet">닫기</button>');
+}
+function openOverList(){
+  var list = state.jobs.filter(function(j){ return !j.archived && overOf(j) > 0; })
+    .sort(function(a,b){ return overOf(b) - overOf(a); });
+  var sum = list.reduce(function(s,j){ return s + overOf(j); }, 0);
+  var body = list.length ? '<div class="warnbox"><b>초과 입금 ' + list.length + '건 · 합계 ' + won(sum) + '</b><br>청구 금액보다 많이 받은 금액입니다. 남은 금액은 0원이고 총 미수금에는 들어가지 않습니다.</div>'
+    + list.map(function(j){
+        return '<div class="cand"><div class="jobtop"><div class="jobwho"><b class="client">' + esc(j.client) + '</b>'
+          + '<div class="muted site">' + esc(j.site) + '</div></div>'
+          + '<div class="jobamt"><div class="money">+' + wonT(overOf(j)) + '</div><div class="muted">초과 입금</div></div></div>'
+          + '<div class="tags"><span class="tag green">완납</span><span class="tag over">초과 입금 +' + wonT(overOf(j)) + '</span></div>'
+          + '<div class="muted meta">청구 ' + won(j.amount) + ' · 입금 ' + won(paidOf(j)) + ' · 남은 ' + won(0) + '</div>'
+          + '<div class="btnrow"><button class="btn light" type="button" data-act="more" data-id="' + esc(j.id) + '">상세</button>'
+          + '<button class="btn light" type="button" data-act="history" data-id="' + esc(j.id) + '">이력</button>'
+          + '<button class="btn light" type="button" data-act="payments" data-id="' + esc(j.id) + '">입금 내역</button></div></div>';
+      }).join('')
+    : '<div class="empty">초과 입금이 없습니다.</div>';
+  openSheet('초과 입금 ' + list.length + '건', body, '<button class="btn light" type="button" data-act="closeSheet">닫기</button>');
+}
+
+/* ---------- 문자 파싱 ---------- */
+/* v3.1 — '원 앞 숫자 중 가장 큰 값' 보조 로직을 없앴다.
+   명확한 입금 금액 패턴만 인정하고, 잔액·출금·결제·계좌번호·거래번호 문맥은 제외한다.
+   확실하지 않으면 null을 돌려주고 화면에서 직접 입력을 받는다. */
+var AMT_NEG_BEFORE = /(잔액|잔고|잔여|누적|한도|수수료|수수|출금|이체\s*후|거래\s*후|통장잔액|사용가능|사용금액|승인금액|결제금액|가맹점|할부|포인트|마일리지|세금|청구금액|미수금|카드대금)/;
+var AMT_NEG_AFTER = /^\s*(?:잔액|잔고|출금|결제|승인|수수료|한도)/;
+var AMT_POS_BEFORE = /(?:입금액|입금금액|받은금액|도착금액|입금|받은|도착|금액)\s*(?:확인|완료|내역|알림)?\s*[:：]?\s*$/;
+var AMT_POS_AFTER = /^\s*(?:이|가|을|를|은|는|도)?\s*(?:입금|도착|받음|들어왔|입금됨)/;
+
+function uniqueNums(list){
+  var out = [], seen = {};
+  list.forEach(function(v){ if(!seen[v]){ seen[v] = 1; out.push(v); } });
+  return out;
+}
+function looksAccountLike(t, start, end, digits, hasPos){
+  var before2 = t.slice(Math.max(0, start - 2), start);
+  var after2 = t.slice(end, end + 2);
+  if(/[-\u2013\u2014]/.test(before2) || /[-\u2013\u2014]/.test(after2)) return true;
+  if(/(계좌|거래번호|승인번호|카드번호|전화|연락처|사업자|등록번호)/.test(t.slice(Math.max(0, start - 16), start))) return true;
+  if(!/,/.test(digits) && String(digits).length >= 8 && !hasPos) return true;
+  return false;
+}
+function extractAmountDetail(text){
+  var t = String(text == null ? '' : text).replace(/\u00a0/g, ' ');
+  var out = {amount:null, known:[], bare:[], ambiguous:false, suggestions:[]};
+  var m;
+  var re = /(\d{1,3}(?:,\d{3})+|\d+)\s*원/g;
+  var prevEnd = 0;
+  while((m = re.exec(t))){
+    var start = m.index, end = m.index + m[0].length;
+    var digits = m[1];
+    var segStart = prevEnd;
+    prevEnd = end;
+    var v = Number(String(digits).replace(/,/g, ''));
+    if(!isFinite(v) || v <= 0) continue;
+    /* 직전 금액 뒤부터만 본다 — '잔액 1,200,000원 450,000원 입금'에서 잔액 라벨이 섞이지 않게 */
+    var before = t.slice(Math.max(segStart, start - 14), start);
+    var after4 = t.slice(end, end + 4);
+    if(AMT_NEG_BEFORE.test(before) || AMT_NEG_AFTER.test(after4)) continue;
+    var known = AMT_POS_BEFORE.test(before) || AMT_POS_AFTER.test(t.slice(end, end + 14));
+    if(looksAccountLike(t, start, end, digits, known)) continue;
+    if(known) out.known.push(v); else out.bare.push(v);
+  }
+  /* '입금 450,000'처럼 '원' 없이 금액 키워드에 붙은 숫자 */
+  var re2 = /(?:입금액|입금금액|받은금액|도착금액|입금|받은|도착|금액)\s*[:：]?\s*(?:₩\s*)?(\d{1,3}(?:,\d{3})+|\d{4,7})(?![\d])(?!,\d{3})(?!\.\d)(?!\s*원)/g;
+  while((m = re2.exec(t))){
+    var s2 = m.index + m[0].lastIndexOf(m[1]);
+    var e2 = s2 + m[1].length;
+    var d2 = m[1];
+    var v2 = Number(String(d2).replace(/,/g, ''));
+    if(!isFinite(v2) || v2 <= 0) continue;
+    var before2 = t.slice(Math.max(0, s2 - 12), s2);
+    var after2 = t.slice(e2, e2 + 4);
+    if(AMT_NEG_BEFORE.test(before2) || AMT_NEG_AFTER.test(after2)) continue;
+    if(/^\s*[-.\/년월일]/.test(after2)) continue;
+    if(looksAccountLike(t, s2, e2, d2, true)) continue;
+    out.known.push(v2);
+  }
+  var knownU = uniqueNums(out.known);
+  if(knownU.length === 1) out.amount = knownU[0];
+  else if(knownU.length > 1){ out.amount = null; out.ambiguous = true; }
+  out.suggestions = uniqueNums(out.known.concat(out.bare)).slice(0, 5);
+  return out;
+}
+function extractAmount(text){
+  return extractAmountDetail(text).amount;
+}
+
+var BAD_NAME = /^(입금|이체|송금|은행|국민|신한|우리|하나|농협|기업|카카오|카카오뱅크|토스|토스뱅크|케이|케이뱅크|부산|대구|경남|광주|전북|제주|수협|우체국|잔액|계좌|금액|출금|자동|이용|안내|알림|완료|정상|처리|고객|센터|카드|체크|승인|거래|내역|시간|오늘|어제|원)$/;
+function badName(s){
+  var t = String(s || '').replace(/[^가-힣A-Za-z0-9]/g,'');
+  if(t.length < 2) return true;
+  if(BAD_NAME.test(t)) return true;
+  if(/은행|뱅크|카드|계좌|입금|이체|잔액|금액|포인트|쿠폰/.test(t)) return true;
+  if(/(되었|됩|합니다|했습니다|입니다|습니다)$/.test(t)) return true;
+  if(/^(완료|정상|처리|안내|알림|승인|거래|출금|송금)$/.test(t)) return true;
+  return false;
+}
+function cleanName(s){
+  var t = String(s || '').trim();
+  t = t.replace(/^[\s:：\-·.,()]+/, '').replace(/[\s:：\-·.,]+$/, '');
+  t = t.replace(/(사장님|고객님|귀하|님)$/, '');
+  t = t.replace(/\(주\)|주식회사/g, '');
+  t = t.replace(/\s+/g, '');
+  return t.slice(0, 20);
+}
+function extractPayer(text){
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  var m;
+  m = t.match(/(?:입금자|보낸이|보낸사람|송금인|예금주|성명)\s*[:：]?\s*([가-힣A-Za-z0-9()（）·.\-]{2,20})/);
+  if(m && !badName(m[1])) return cleanName(m[1]);
+  m = t.match(/([가-힣]{2,10})\s*(?:사장님|님)?\s*(?:입금|이체|송금)\s*(?:완료|되었|됨|확인)?/);
+  if(m && !badName(m[1])) return cleanName(m[1]);
+  m = t.match(/(?:입금|이체|송금)\s*(?:완료|확인|정상)?\s*([가-힣]{2,10})/);
+  if(m && !badName(m[1])) return cleanName(m[1]);
+  m = t.match(/([가-힣]{2,10})\s*(?:사장님|님)?\s*(?:이|가)?\s*[0-9][0-9,]*\s*원/);
+  if(m && !badName(m[1])) return cleanName(m[1]);
+  var tokens = t.split(/[^가-힣A-Za-z0-9()（）]+/).filter(Boolean);
+  var cand = tokens.filter(function(x){
+    var k = x.replace(/[^가-힣]/g,'');
+    return k.length >= 2 && !badName(x);
+  });
+  return cand.length ? cleanName(cand[0]) : '';
+}
+function parseMessage(text){
+  var r = extractAmountDetail(text);
+  return {amount: r.amount, payer: extractPayer(text), amounts: r.suggestions || [], ambiguous: !!r.ambiguous};
+}
+
+/* ---------- 후보 ---------- */
+function nameKey(s){
+  return String(s || '').replace(/\(주\)|주식회사|㈜/g, '').replace(/[\s\-_.·,()]/g, '').toLowerCase();
+}
+function sameName(a, b){
+  var x = nameKey(a), y = nameKey(b);
+  if(!x || !y) return false;
+  if(x === y) return true;
+  return (x.length >= 3 && y.indexOf(x) >= 0) || (y.length >= 3 && x.indexOf(y) >= 0);
+}
+function aliasLookup(payer){
+  if(!payer) return null;
+  var key = String(payer).trim();
+  if(state.aliases[key]) return state.aliases[key];
+  var found = null;
+  Object.keys(state.aliases).forEach(function(k){
+    if(!found && (nameKey(k) === nameKey(key))) found = state.aliases[k];
+  });
+  return found;
+}
+function findCandidates(amount, payer){
+  var open = openJobs();
+  var items = [], used = {}, order = 0;
+  var aliasClient = aliasLookup(payer);
+  var sameAmountCount = amount ? open.filter(function(j){ return bal(j) === amount; }).length : 0;
+
+  function push(j, reasons, extra){
+    if(used[j.id]) return;
+    used[j.id] = 1;
+    items.push({job:j, reasons:reasons, order:order++, dup: !!(extra && extra.dup)});
+  }
+
+  if(aliasClient || payer){
+    open.forEach(function(j){
+      var hit = aliasClient ? sameName(j.client, aliasClient) : (payer ? sameName(j.client, payer) : false);
+      if(!hit) return;
+      if(!amount) return;
+      var b = bal(j);
+      if(b < amount) return;
+      var exact = (b === amount);
+      push(j, [aliasClient ? '별칭 일치' : '입금자명 일치', exact ? '동일 잔액' : '부분 입금'], {dup: exact && sameAmountCount > 1});
+    });
+  }
+  if(amount){
+    open.forEach(function(j){
+      if(used[j.id]) return;
+      if(bal(j) === amount) push(j, ['동일 잔액'], {dup: sameAmountCount > 1});
+    });
+  }
+  if(amount && payer){
+    open.forEach(function(j){
+      if(used[j.id]) return;
+      var b = bal(j);
+      if(b > amount && (sameName(j.client, payer) || (aliasClient && sameName(j.client, aliasClient)))){
+        push(j, ['부분 입금 후보']);
+      }
+    });
+  }
+  items.sort(function(a,b){
+    var ax = a.reasons.indexOf('동일 잔액') >= 0 ? 0 : 1;
+    var bx = b.reasons.indexOf('동일 잔액') >= 0 ? 0 : 1;
+    if(ax !== bx) return ax - bx;
+    if(a.job.due !== b.job.due) return a.job.due < b.job.due ? -1 : 1;
+    return a.order - b.order;
+  });
+  return {items:items, dupAmount: sameAmountCount > 1, dupCount: sameAmountCount};
+}
+
+function smsHash(sms){
+  var s = String(sms || '').replace(/\s+/g, ' ').trim();
+  var h = 2166136261 >>> 0;
+  for(var i=0;i<s.length;i++){
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return 'h' + h.toString(16);
+}
+
+function runMatch(){
+  var sms = $('sms').value.trim();
+  if(!sms){
+    $('matchResult').innerHTML = '<div class="empty">입금 문자를 붙여넣어 주세요.</div>';
+    return;
+  }
+  var p = parseMessage(sms);
+  matchCtx = {sms: sms, amount: p.amount, payer: p.payer, amounts: p.amounts, ambiguous: p.ambiguous};
+  renderMatchResult();
+  $('matchResult').scrollIntoView({block:'nearest'});
+}
+function renderMatchResult(){
+  var hash = smsHash(matchCtx.sms);
+  var dup = state.processed.filter(function(x){ return x.hash === hash; })[0] || null;
+  var amt = matchCtx.amount;
+  var sugg = (matchCtx.amounts || []).filter(function(v){ return v !== amt; }).slice(0, 5);
+  var warn = '';
+  if(!amt){
+    warn = '<div class="warnbox red"><b>금액을 명확히 찾지 못했습니다.</b> 아래에 입금액을 직접 입력해 주세요.'
+      + (matchCtx.ambiguous ? '<br>문자에 금액이 여러 개 보여 임의로 고르지 않았습니다.' : '')
+      + '</div>';
+  }
+  var html = '<div class="card">'
+    + '<div class="cardhead">문자 인식 결과</div>'
+    + warn
+    + '<div class="row2">'
+    + '<div><label for="m-amt">입금 금액' + (amt ? '' : ' (직접 입력)') + '</label><input id="m-amt" type="number" inputmode="numeric" step="1" value="' + (amt ? amt : '') + '" placeholder="예: 450000"></div>'
+    + '<div><label for="m-payer">입금자명</label><input id="m-payer" autocomplete="off" value="' + esc(matchCtx.payer) + '" placeholder="인식 실패 시 비워 두세요"></div>'
+    + '</div>'
+    + (amt
+        ? '<div class="muted" style="margin-top:8px">금액은 \'원\' 앞 금액이나 입금 키워드가 붙은 숫자에서만 찾고, 잔액·출금·결제·계좌번호·거래번호는 제외합니다. 틀리면 직접 고치세요.</div>'
+        : '<div class="hint">금액을 자동으로 추정하지 않습니다. 직접 입력한 뒤 [이 값으로 다시 찾기]를 눌러 주세요.</div>')
+    + ((!amt && sugg.length)
+        ? '<div class="chiphead">문자에서 본 숫자 · 누르면 금액 칸에 들어갑니다</div><div class="chips">'
+          + sugg.map(function(v){ return '<button class="chip" type="button" data-act="amtPick" data-amt="' + v + '">' + won(v) + '</button>'; }).join('')
+          + '</div>'
+        : '')
+    + '<button class="btn light wide" type="button" data-act="matchAgain">이 값으로 다시 찾기</button>'
+    + '</div>';
+  if(dup){
+    var dupJob = dup.jobId ? getJob(dup.jobId) : null;
+    html += '<div class="warnbox"><b>이미 반영한 문자입니다</b> · ' + esc(fmtStamp(dup.at))
+      + (dupJob ? ' · ' + esc(dupJob.client) + ' ' + won(dup.amount) : '')
+      + '<br>같은 문자는 두 번 반영되지 않습니다. 새 입금이면 실제 입금 내역을 확인해 주세요.</div>';
+  }
+  html += '<div id="candList"></div>';
+  $('matchResult').innerHTML = html;
+  renderCandidates();
+}
+function renderCandidates(){
+  var amtEl = $('m-amt'), payerEl = $('m-payer');
+  var amt = amtEl ? Math.round(Number(amtEl.value)) : matchCtx.amount;
+  if(!isFinite(amt) || amt <= 0) amt = null;
+  var payer = payerEl ? payerEl.value.trim() : matchCtx.payer;
+  matchCtx.amount = amt; matchCtx.payer = payer;
+  var hash = smsHash(matchCtx.sms);
+  var blocked = state.processed.some(function(x){ return x.hash === hash; });
+  var box = $('candList');
+  if(!box) return;
+  if(!amt){
+    box.innerHTML = '<div class="warnbox red"><b>금액이 정해지지 않았습니다.</b><br>위 금액 칸에 입금액을 직접 입력하고 [이 값으로 다시 찾기]를 눌러 주세요. 금액 없이 후보를 자동으로 고르지 않습니다.</div>';
+    return;
+  }
+  var res = findCandidates(amt, payer);
+  var out = [];
+  if(res.dupAmount){
+    out.push('<div class="warnbox"><b>확인 필요(중복 금액)</b> · 같은 금액 ' + won(amt) + '의 미수 건이 ' + res.dupCount + '건입니다.<br>자동으로 반영하지 않습니다. 맞는 현장을 직접 선택하세요.</div>');
+  }
+  if(!res.items.length){
+    out.push('<div class="empty">추천할 후보가 없습니다.<br>금액이 다르거나 이미 처리된 건일 수 있습니다. 수금 현황에서 직접 입금 처리해 주세요.</div>');
+  }else{
+    out.push('<div class="cardhead" style="margin:14px 2px 4px">입금 후보 ' + res.items.length + '건</div>');
+    out.push(res.items.map(function(it){ return candCard(it, amt, blocked); }).join(''));
+  }
+  if(blocked) out.push('<div class="hint">이미 처리한 문자라 반영 버튼이 잠겨 있습니다.</div>');
+  box.innerHTML = out.join('');
+}
+function candCard(it, amt, blocked){
+  var j = it.job;
+  var tags = it.reasons.map(function(r){
+    if(r === '동일 잔액') return '<span class="tag blue">동일 잔액</span>';
+    if(r === '별칭 일치') return '<span class="tag green">별칭 일치</span>';
+    if(r === '입금자명 일치') return '<span class="tag green">입금자명 일치</span>';
+    return '<span class="tag amber">부분 입금</span>';
+  }).join('');
+  if(it.dup) tags += '<span class="tag red">중복 금액</span>';
+  var after = bal(j) - amt;
+  return '<article class="cand" data-cand="' + esc(j.id) + '">'
+    + '<div class="jobtop"><div class="jobwho"><b class="client">' + esc(j.client) + '</b>'
+    + '<div class="muted site">' + esc(j.site) + ' · 약속일 ' + fmtDate(j.due) + '</div></div>'
+    + '<div class="jobamt"><div class="money">' + won(bal(j)) + '</div><div class="muted">남은 금액</div></div></div>'
+    + '<div class="tags">' + tags + '</div>'
+    + '<div class="muted" style="margin-top:8px">' + won(amt) + ' 반영 후 잔액 <b>' + won(after) + '</b></div>'
+    + '<button class="btn ' + (blocked ? 'light' : 'primary') + ' wide" type="button" data-act="applyCand" data-id="' + esc(j.id) + '" data-amt="' + amt + '"'
+    + (blocked ? ' disabled' : '') + '>' + (blocked ? '이미 반영된 문자' : ('이 현장에 ' + won(amt) + ' 반영')) + '</button>'
+    + '</article>';
+}
+
+function openApply(id, amt){
+  var j = getJob(id);
+  if(!j) return;
+  var hash = smsHash(matchCtx.sms);
+  if(state.processed.some(function(x){ return x.hash === hash; })){ toast('이미 반영한 문자입니다'); return; }
+  var b = bal(j);
+  var n = Math.round(Number(amt));
+  if(!isFinite(n) || n <= 0 || n > b){ toast('잔액이 바뀌어 반영할 수 없습니다'); renderCandidates(); return; }
+  var payer = matchCtx.payer;
+  var existing = aliasLookup(payer);
+  var showAlias = !!(payer && !existing && !sameName(j.client, payer));
+  var body = '<div class="kv"><span>거래처</span><b>' + esc(j.client) + '</b></div>'
+    + '<div class="kv"><span>현장</span><b>' + esc(j.site) + '</b></div>'
+    + '<div class="kv"><span>반영 금액</span><b class="money">' + won(n) + '</b></div>'
+    + '<div class="kv"><span>반영 후 잔액</span><b>' + won(b - n) + '</b></div>'
+    + (payer ? '<div class="kv"><span>입금자명</span><b>' + esc(payer) + '</b></div>' : '')
+    + (showAlias ? '<label class="check"><input type="checkbox" id="aliasSave" checked> 입금자명 \'' + esc(payer) + '\'을(를) \'' + esc(j.client) + '\' 별칭으로 저장</label>' : '')
+    + '<div class="hint">이 문자는 한 번만 반영됩니다. 같은 문자를 다시 붙여넣어도 중복 반영되지 않습니다.</div>';
+  openSheet('입금 반영 확인', body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn primary" type="button" data-act="confirmApply" data-id="' + esc(j.id) + '" data-amt="' + n + '">반영</button>');
+}
+function confirmApply(id, amt){
+  if(ui.applying) return;
+  var j = getJob(id);
+  if(!j) return;
+  var hash = smsHash(matchCtx.sms);
+  if(state.processed.some(function(x){ return x.hash === hash; })){
+    closeSheet(); toast('이미 반영한 문자입니다'); return;
+  }
+  var n = Math.round(Number(amt));
+  var b = bal(j);
+  if(!isFinite(n) || n <= 0 || n > b){ closeSheet(); toast('잔액이 바뀌어 반영하지 못했습니다'); renderCandidates(); return; }
+  ui.applying = true;
+  var at = new Date().toISOString();
+  j.payments.push({
+    id: uid('p'), amount: n, date: todayStr(), payer: matchCtx.payer || '', memo: '문자 반영', at: at,
+    hash: hash, cancelled: false, cancelledAt: null, cancelNote: '', legacy: false, movedFrom: null, movedTo: null
+  });
+  recalc(j);
+  j.history.push({at: at, text: '입금 ' + won(n) + ' (문자 반영) · 남은 ' + won(b - n)});
+  state.processed.push({hash: hash, at: at, jobId: j.id, amount: n, payer: matchCtx.payer || ''});
+  var aliasBox = $('aliasSave');
+  if(aliasBox && aliasBox.checked && matchCtx.payer){
+    state.aliases[matchCtx.payer] = j.client;
+  }
+  persist();
+  closeSheet();
+  $('sms').value = '';
+  matchCtx = {sms:'', amount:null, payer:'', amounts:[], ambiguous:false};
+  $('matchResult').innerHTML = '';
+  renderAll(); go('home');
+  toast((b - n === 0 ? '완납 반영 · ' : '입금 ' + won(n) + ' 반영 · ') + '남은 ' + won(b - n));
+}
+
+/* ---------- 별칭 ---------- */
+function saveAliasManual(){
+  hideErr('aliasErr');
+  var a = $('aliasName').value.trim();
+  var c = $('aliasClient').value.trim();
+  if(!a) return showErr('aliasErr','입금자명을 입력해 주세요.');
+  if(!c) return showErr('aliasErr','연결할 거래처를 입력해 주세요.');
+  state.aliases[a] = c;
+  persist();
+  $('aliasName').value = ''; $('aliasClient').value = '';
+  renderManage();
+  toast('\'' + a + '\' → \'' + c + '\' 별칭을 저장했습니다');
+}
+function deleteAlias(name){
+  if(!state.aliases[name]) return;
+  delete state.aliases[name];
+  persist(); renderManage(); toast('별칭을 삭제했습니다');
+}
+
+/* ---------- 백업 / 복원 ---------- */
+function backup(){
+  var payload = {
+    app: '받을돈 MVP', version: 3,
+    exportedAt: new Date().toISOString(), tz: TZ,
+    jobs: state.jobs, aliases: state.aliases, processed: state.processed
+  };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'batdon-backup-' + todayStr() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+  toast('백업 파일을 내려받았습니다 · ' + state.jobs.length + '건');
+}
+function validateBackup(text){
+  var obj;
+  try{ obj = JSON.parse(text); }
+  catch(e){ return {ok:false, message:'JSON 파일을 읽을 수 없습니다. 받을돈 백업 파일인지 확인해 주세요.'}; }
+  if(!obj || typeof obj !== 'object' || Array.isArray(obj)){
+    return {ok:false, message:'백업 파일 형식이 아닙니다 (최상위가 객체가 아님).'};
+  }
+  if(!Array.isArray(obj.jobs)){
+    return {ok:false, message:'백업 파일에 현장 목록(jobs)이 없습니다.'};
+  }
+  var jobs = [], errors = [];
+  obj.jobs.forEach(function(raw, i){
+    var j = normJob(raw);
+    if(j) jobs.push(j);
+    else errors.push((i+1) + '번째 항목의 필수 값(거래처·현장·금액·약속일)이 없거나 형식이 잘못됨');
+  });
+  if(errors.length){
+    return {ok:false, message:'백업 파일 검증에 실패했습니다: ' + errors.slice(0,3).join(' / ') + (errors.length > 3 ? (' 외 ' + (errors.length-3) + '건') : '')};
+  }
+  return {ok:true, jobs:jobs, aliases:normAliases(obj.aliases), processed:normProcessed(obj.processed || obj.processedSms), count:jobs.length};
+}
+function handleRestoreFile(file){
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var res = validateBackup(reader.result);
+    if(!res.ok){
+      showErr('restoreErr', res.message);
+      toast('복원 실패 · 기존 데이터는 그대로입니다');
+      return;
+    }
+    hideErr('restoreErr');
+    ui.pendingRestore = res;
+    openRestoreConfirm(res);
+  };
+  reader.onerror = function(){ showErr('restoreErr','파일을 읽지 못했습니다.'); };
+  reader.readAsText(file, 'utf-8');
+}
+function openRestoreConfirm(res){
+  var body = '<div class="kv"><span>파일에 든 현장</span><b>' + res.count + '건</b></div>'
+    + '<div class="kv"><span>현재 이 브라우저</span><b>' + state.jobs.length + '건</b></div>'
+    + '<div class="kv"><span>별칭</span><b>' + Object.keys(res.aliases).length + '건</b></div>'
+    + '<label class="check"><input type="radio" name="restoreMode" value="replace" checked> 현재 데이터를 파일 내용으로 교체</label>'
+    + '<label class="check"><input type="radio" name="restoreMode" value="merge"> 현재 데이터에 없는 항목만 추가(병합)</label>'
+    + '<div class="hint">교체하면 지금 이 브라우저의 현장·별칭·처리 기록이 파일 내용으로 바뀝니다. 먼저 백업해 두세요.</div>';
+  openSheet('백업 복원 확인', body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn primary" type="button" data-act="restoreConfirm">복원</button>');
+}
+function showRestoreFail(err, isValidation){
+  var body = '<div class="warnbox red"><b>' + (isValidation ? '백업 파일을 적용할 수 없습니다' : '복원했지만 저장하지 못했습니다') + '</b><br>'
+    + esc(isValidation ? ((err && err.message) || '백업 내용이 올바르지 않습니다') : saveFailText(err))
+    + '</div>'
+    + '<div class="kv"><span>지금 화면</span><b>기존 현장 ' + state.jobs.length + '건 그대로</b></div>'
+    + '<div class="kv"><span>브라우저 저장</span><b>' + (storage.locked ? '잠금 · 원본 덮어쓰지 않음' : '정상') + '</b></div>'
+    + '<div class="hint">기존 데이터와 손상 원본은 그대로입니다. 브라우저 저장 공간을 확인한 뒤 다시 시도해 주세요.</div>';
+  openSheet('백업 복원 실패', body,
+    '<button class="btn light" type="button" data-act="recOpen">복구 안내</button>'
+    + '<button class="btn light" type="button" data-act="restorePick">다른 파일 고르기</button>'
+    + '<button class="btn primary" type="button" data-act="closeSheet">닫기</button>');
+}
+function restoreConfirm(){
+  var res = ui.pendingRestore;
+  if(!res){ closeSheet(); return; }
+  /* v3.2 — 중복 복구 방지 */
+  if(ui.applying) return;
+  ui.applying = true;
+  var modeEl = document.querySelector('input[name="restoreMode"]:checked');
+  var merge = modeEl && modeEl.value === 'merge';
+  /* 1) 복구 전 스냅샷: state · storage 플래그 · localStorage 원본 */
+  var snap = snapshotNow();
+  /* 2) 후보 데이터 구성(원본 state는 아직 건드리지 않음) */
+  var cand = cloneData(snap.data);
+  if(merge){
+    var ids = {}; cand.jobs.forEach(function(j){ ids[j.id] = 1; });
+    res.jobs.forEach(function(j){ if(!ids[j.id]){ cand.jobs.push(JSON.parse(JSON.stringify(j))); ids[j.id] = 1; } });
+    Object.keys(res.aliases).forEach(function(k){ if(!cand.aliases[k]) cand.aliases[k] = res.aliases[k]; });
+    var hashes = {}; cand.processed.forEach(function(p){ hashes[p.hash] = 1; });
+    res.processed.forEach(function(p){ if(!hashes[p.hash]){ cand.processed.push(JSON.parse(JSON.stringify(p))); hashes[p.hash] = 1; } });
+  }else{
+    cand = cloneData({jobs:res.jobs, aliases:res.aliases, processed:res.processed});
+  }
+  /* 3) 복구 데이터 검증 완료 후에만 적용 */
+  var bad = 0;
+  cand.jobs.forEach(function(j){ if(!j || !j.client || !j.site || !(j.amount > 0) || !validDate(j.due)) bad++; });
+  if(bad){
+    ui.pendingRestore = null;
+    ui.applying = false;
+    renderStorageBanner();
+    showRestoreFail({name:'ValidationError', message:'복구 데이터 검증 실패 · 현장 ' + bad + '건의 필수 값(거래처·현장·금액·약속일)이 잘못됨'}, true);
+    toast('복원하지 못했습니다 · 기존 데이터는 그대로입니다');
+    return;
+  }
+  var wasLocked = snap.locked;
+  state = cand;
+  storage.locked = false;            /* 저장 시도 동안만 잠금을 푼다 */
+  var r = writeStorage(true);
+  if(!r.ok){
+    /* 4) 저장 실패 → 스냅샷 원복 + 반드시 저장 잠금 */
+    applySnapshot(snap);
+    storage.locked = true;
+    storage.status = 'restore_failed';
+    storage.reason = '백업 복원 저장 실패 · ' + saveFailText(r.error);
+    storage.saveError = r.error;
+    storage.lastAction = 'restore';
+    ui.pendingRestore = null;
+    ui.applying = false;
+    renderAll(); renderStorageBanner();
+    showRestoreFail(r.error, false);
+    toast('복원하지 못했습니다 · 기존 데이터를 그대로 두고 저장을 잠갔습니다');
+    return;
+  }
+  /* 5) 저장 성공 시에만 잠금 해제 확정 */
+  storage.locked = false;
+  storage.lastSaveOk = true;
+  storage.saveError = null;
+  storage.reason = '';
+  if(wasLocked){
+    storage.recoveredFrom = 'file';
+    storage.recoveredCount = state.jobs.length;
+    storage.status = 'recovered';
+  }else{
+    storage.status = 'ok';
+    storage.reason = '';
+  }
+  storage.lastAction = 'restore';
+  ui.pendingRestore = null;
+  ui.applying = false;
+  closeSheet(); renderAll(); renderStorageBanner(); go('home');
+  toast('백업에서 현장 ' + state.jobs.length + '건을 복원했습니다');
+}
+
+/* ---------- 초기화 (2단계) ---------- */
+function openReset(){
+  var sent = state.jobs.reduce(function(s,j){ return s + (j.sent ? j.sent.length : 0); }, 0);
+  var payCount = state.jobs.reduce(function(s,j){ return s + ((j.payments || []).length); }, 0);
+  var body = '<div class="warnbox red">이 브라우저의 현장 ' + state.jobs.length + '건, 별칭 ' + Object.keys(state.aliases).length
+    + '건, 입금 내역 ' + payCount + '건, 입금 문자 처리 기록 ' + state.processed.length + '건' + (sent ? ', 보낸 기록 ' + sent + '건' : '') + '을 모두 지웁니다.<br>되돌릴 수 없습니다.</div>'
+    + '<div class="hint">먼저 \'JSON 백업 내려받기\'로 파일을 받아 두면 다시 복원할 수 있습니다. 다음 단계에서 한 번 더 확인합니다.</div>';
+  openSheet('모두 지우기 (1/2)', body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn danger" type="button" data-act="resetStep2">다음 단계</button>');
+}
+function openResetStep2(){
+  var body = '<div class="warnbox red"><b>마지막 확인입니다.</b><br>현장 ' + state.jobs.length + '건과 입금 내역이 모두 사라집니다. 되돌릴 수 없습니다.</div>'
+    + '<label for="resetWord">계속하려면 아래에 <b>모두 지우기</b>를 그대로 입력하세요.</label>'
+    + '<input id="resetWord" autocomplete="off" placeholder="모두 지우기">'
+    + '<div class="hint">입력하기 전에는 지우기 버튼이 열리지 않습니다.</div>';
+  openSheet('모두 지우기 (2/2)', body,
+    '<button class="btn light" type="button" data-act="closeSheet">취소</button>'
+    + '<button class="btn danger" type="button" data-act="resetConfirm" disabled>모두 지우기</button>');
+}
+function resetAll(){
+  if(ui.applying) return;
+  ui.applying = true;
+  var snap = snapshotNow();
+  var wasLocked = snap.locked;
+  state = {jobs:[], aliases:{}, processed:[]};
+  storage.locked = false;
+  var r = writeStorage(true);
+  if(!r.ok){
+    /* v3.2 — 초기화 저장 실패 시 기존 데이터 복구 + 잠금 유지 */
+    applySnapshot(snap);
+    storage.locked = true;
+    storage.status = 'reset_failed';
+    storage.reason = '초기화 저장 실패 · ' + saveFailText(r.error);
+    storage.saveError = r.error; storage.lastAction = 'reset';
+    ui.applying = false;
+    renderAll(); renderStorageBanner(); closeSheet();
+    toast('초기화하지 못했습니다 · 기존 데이터를 되돌리고 저장을 잠갔습니다');
+    return;
+  }
+  storage.locked = false;
+  storage.lastSaveOk = true;
+  storage.saveError = null;
+  if(wasLocked){
+    storage.recoveredFrom = 'fresh';
+    storage.recoveredCount = 0;
+    storage.status = 'recovered';
+  }else{
+    storage.status = 'ok';
+    storage.reason = '';
+  }
+  storage.lastAction = 'reset';
+  matchCtx = {sms:'', amount:null, payer:'', amounts:[], ambiguous:false};
+  $('sms').value = '';
+  $('matchResult').innerHTML = '';
+  ui.applying = false;
+  closeSheet(); renderAll(); renderStorageBanner(); go('home');
+  toast('모든 데이터를 지웠습니다');
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click', function(e){
+  var el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if(!el) return;
+  var act = el.getAttribute('data-act');
+  var id = el.getAttribute('data-id');
+  var pid = el.getAttribute('data-pid');
+  switch(act){
+    case 'tab': go(el.getAttribute('data-tab')); break;
+    case 'overList': openOverList(); break;
+    case 'recOpen': openRecoverySheet(); break;
+    case 'recV2': recoverFromV2(); break;
+    case 'recExport': exportCorrupt(); break;
+    case 'recFreshOpen': openFreshConfirm(); break;
+    case 'recFreshConfirm': startFresh(); break;
+    case 'recDismiss': storage.status = 'ok'; renderStorageBanner(); break;
+    case 'recKeep': closeSheet(); toast('손상 원본을 그대로 두었습니다 · 저장은 잠겨 있습니다'); break;
+    case 'recUnlock': unlockStorage(); break;
+    case 'storageRetry': retryStorage(); break;
+    case 'add': addJob(); break;
+    case 'dueChip': {
+      var v = el.getAttribute('data-val');
+      var t = todayStr();
+      var due = v === 'today' ? t : v === 'tomorrow' ? addDays(t,1) : v === 'weekend' ? nextSaturday(t) : lastDayOfMonth(t);
+      $('f-due').value = due;
+      document.querySelectorAll('#dueChips .chip').forEach(function(c){ c.classList.toggle('on', c === el); });
+      hideErr('addErr');
+      break;
+    }
+    case 'recentChip': {
+      $('f-client').value = el.getAttribute('data-name');
+      $('f-site').focus();
+      break;
+    }
+    case 'remind': openRemind(id); break;
+    case 'remindStep': ui.step = Number(el.getAttribute('data-step')) || 1; renderRemind(); break;
+    case 'copy': {
+      var jc = getJob(ui.jobId);
+      if(!jc) break;
+      copyText(remindText(jc, ui.step)).then(function(ok){
+        toast(ok ? '문구를 복사했습니다 · 카톡/문자에 붙여넣으세요' : '복사가 막혔습니다 · 문구를 길게 눌러 복사해 주세요');
+      });
+      break;
+    }
+    case 'sentStart': renderSentForm(); break;
+    case 'sentChip': {
+      var sv = el.getAttribute('data-val');
+      var jj = getJob(ui.jobId);
+      if(!jj) break;
+      $('s-due').value = sv === 'keep' ? jj.due : sv === 'week' ? addDays(todayStr(),7) : lastDayOfMonth(todayStr());
+      break;
+    }
+    case 'saveSent': saveSent(); break;
+    case 'pay': openPay(id); break;
+    case 'payAll': $('payAmt').value = el.getAttribute('data-amt'); hideErr('payErr'); refreshPayWarn(); break;
+    case 'payHalf': {
+      var half = Math.floor(Number(el.getAttribute('data-amt')) / 2);
+      $('payAmt').value = half > 0 ? half : 1;
+      hideErr('payErr');
+      refreshPayWarn();
+      break;
+    }
+    case 'payConfirm': payConfirm(id); break;
+    case 'more': openMore(id); break;
+    case 'editJob': ui.jobId = id; openEdit(id); break;
+    case 'editReview': editReview(id); break;
+    case 'editSave': editSave(id); break;
+    case 'payments': openPayments(id); break;
+    case 'payEdit': openPayEdit(id, pid); break;
+    case 'pmReview': pmReview(id, pid); break;
+    case 'pmSave': pmSave(id, pid); break;
+    case 'undoDone': openUndoDone(id); break;
+    case 'undoConfirm': undoConfirm(id); break;
+    case 'delJob': openRemove(id); break;
+    case 'delConfirm': deleteForever(id); break;
+    case 'archiveJob': archiveJob(id); break;
+    case 'forceDelOpen': openForceDelete(id); break;
+    case 'forceDelConfirm': deleteForever(id); break;
+    case 'restoreJob': restoreJob(id); break;
+    case 'promise': openPromise(id); break;
+    case 'promiseChip': {
+      var pv = el.getAttribute('data-val');
+      var tt = todayStr();
+      $('p-due').value = pv === 'today' ? tt : pv === 'tomorrow' ? addDays(tt,1) : pv === 'week' ? addDays(tt,7) : lastDayOfMonth(tt);
+      hideErr('promiseErr');
+      break;
+    }
+    case 'promiseSave': promiseSave(id); break;
+    case 'history': openHistory(id); break;
+    case 'doneList': openDone(); break;
+    case 'match': runMatch(); break;
+    case 'matchAgain': renderCandidates(); break;
+    case 'amtPick': {
+      var pick = Math.round(Number(el.getAttribute('data-amt')));
+      if(!isFinite(pick) || pick <= 0){ toast('금액을 확인해 주세요'); break; }
+      matchCtx.amount = pick;
+      matchCtx.ambiguous = false;
+      renderMatchResult();
+      toast('금액 ' + won(pick) + '으로 후보를 다시 찾았습니다 · 반영 전 확인 단계가 있습니다');
+      break;
+    }
+    case 'smsExample': {
+      $('sms').value = '[국민은행] 12/12 14:32 450,000원 입금 홍길동 잔액 1,200,000원';
+      break;
+    }
+    case 'smsClear': $('sms').value = ''; $('matchResult').innerHTML = ''; break;
+    case 'applyCand': openApply(id, el.getAttribute('data-amt')); break;
+    case 'confirmApply': confirmApply(id, el.getAttribute('data-amt')); break;
+    case 'aliasSave': saveAliasManual(); break;
+    case 'aliasDel': deleteAlias(el.getAttribute('data-name')); break;
+    case 'backup': backup(); break;
+    case 'restorePick': hideErr('restoreErr'); $('restoreFile').click(); break;
+    case 'restoreConfirm': restoreConfirm(); break;
+    case 'reset': openReset(); break;
+    case 'resetStep2': openResetStep2(); break;
+    case 'resetConfirm': resetAll(); break;
+    case 'closeSheet': closeSheet(); break;
+    default: break;
+  }
+});
+
+/* 입력에 따라 확인 체크/버튼 상태 갱신 */
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if(!t || !t.id) return;
+  if(t.id === 'e-amount'){
+    refreshEditWarn();
+  }
+  if(t.id === 'payAmt'){
+    refreshPayWarn();
+  }
+  if(t.id === 'resetWord'){
+    var btn = document.querySelector('#sheetFoot [data-act="resetConfirm"]');
+    if(btn) btn.disabled = (t.value.trim() !== '모두 지우기');
+  }
+});
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if(!t || !t.id) return;
+  if(t.id === 'forceDelOk'){
+    var btn = document.querySelector('#sheetFoot [data-act="forceDelConfirm"]');
+    if(btn) btn.disabled = !t.checked;
+  }
+  if(t.id === 'freshOk'){
+    var fb = document.querySelector('#sheetFoot [data-act="recFreshConfirm"]');
+    if(fb) fb.disabled = !t.checked;
+  }
+});
+
+$('restoreFile').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  handleRestoreFile(f);
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && !$('sheetWrap').hidden) closeSheet();
+});
+
+/* ---------- init ---------- */
+(function init(){
+  state = loadState();
+  /* v1/v2 데이터를 읽었으면 v3 형식으로 즉시 저장(이후 로드는 v3 키 사용).
+     저장이 잠긴(손상) 상태에서는 절대 자동 저장하지 않는다. */
+  if(!storage.locked && state.source && state.source !== 'v3' && state.source !== 'none'
+     && (state.jobs.length || Object.keys(state.aliases).length || state.processed.length)){
+    persist();
+  }
+  $('f-due').value = todayStr();
+  $('headDate').textContent = fmtDate(todayStr());
+  renderAll();
+  renderStorageBanner();
+  if(storage.locked && storage.status !== 'storage_blocked'){ setTimeout(openRecoverySheet, 250); }
+
+  /* 자정이 지나도 '오늘/연체일'이 바로 갱신되게 1분마다 날짜 확인 */
+  var renderedDay = todayStr();
+  setInterval(function(){
+    var t = todayStr();
+    if(t !== renderedDay){
+      renderedDay = t;
+      $('headDate').textContent = fmtDate(t);
+      renderAll();
+    }
+  }, 60000);
+})();
+
+/* 테스트/디버그용 최소 노출 (읽기 전용 확인) */
+window.__batdon = {
+  todayStr: todayStr,
+  getState: function(){ return JSON.parse(JSON.stringify({jobs:state.jobs, aliases:state.aliases, processed:state.processed})); },
+  openJobs: function(){ return openJobs().map(function(j){ return {id:j.id, client:j.client, balance:bal(j), due:j.due, originalDue:j.originalDue, paid:j.paid, amount:j.amount}; }); },
+  statusOf: function(id){ var j = getJob(id); return j ? statusOf(j) : null; },
+  overOf: function(id){ var j = getJob(id); return j ? overOf(j) : null; },
+  total: function(){ return totalOpen(); },
+  storage: function(){ return {locked:storage.locked, status:storage.status, reason:storage.reason, v2Count:storage.v2Count,
+    partialBad:storage.partialBad, partialTotal:storage.partialTotal,
+    recoveredFrom:storage.recoveredFrom, recoveredCount:storage.recoveredCount,
+    corruptV3Length: storage.corruptV3 ? storage.corruptV3.length : 0,
+    corruptV2Length: storage.corruptV2 ? storage.corruptV2.length : 0,
+    preserveError: storage.preserveError, preserved: storage.preserved,
+    v3Status: storage.v3Status, v2Status: storage.v2Status, v1Status: storage.v1Status,
+    v3Reason: storage.v3Reason, v2Reason: storage.v2Reason, readBlocked: storage.readBlocked,
+    saveErrorName: storage.saveError ? storage.saveError.name : null,
+    saveErrorMessage: storage.saveError ? storage.saveError.message : null,
+    lastSaveOk: storage.lastSaveOk, lastAction: storage.lastAction}; },
+  parseSms: function(text){ var r = parseMessage(text); return {amount:r.amount, payer:r.payer, amounts:r.amounts, ambiguous:r.ambiguous}; }
+};
+})();
+</script>
+</body>
+</html>
