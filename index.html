@@ -5,6 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <title>받을돈 MVP v3.2 · 보낸 돈이 들어올 때까지</title>
+<!-- 방문·사용 통계(Google Analytics 4). 측정 ID는 바로 아래 한 줄만 바꾸면 됩니다(예: 'G-AB12CD34EF').
+     통계가 막히거나 느려도 앱 동작에는 영향이 없습니다(async · try/catch · 실패 무시). -->
+<script>
+window.GA_MEASUREMENT_ID = 'G-QWLKGC4NHK';   /* 받을돈 GA4 · 속성 '받을돈 앱' · 웹 스트림 */
+window.gaReady = function(){
+  return /^G-[A-Z0-9]{6,}$/.test(window.GA_MEASUREMENT_ID || '');
+};
+(function(){
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+  if(!window.gaReady()) return;   /* ID가 아직 없을 때는 아무 것도 하지 않음 */
+  try{
+    window.gtag('js', new Date());
+    window.gtag('config', window.GA_MEASUREMENT_ID);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.GA_MEASUREMENT_ID;
+    s.onerror = function(){};
+    document.head.appendChild(s);
+  }catch(e){}
+})();
+</script>
 <style>
 :root{
   --bg:#f3f5f8; --card:#fff; --ink:#172033; --muted:#687386; --line:#e6ebf3;
@@ -386,6 +408,17 @@ function esc(s){
 function num(n){ var v = Number(n); return isFinite(v) ? v : 0; }
 function won(n){ return '₩' + Math.round(num(n)).toLocaleString('ko-KR'); }
 function wonT(n){ return Math.round(num(n)).toLocaleString('ko-KR') + '원'; }
+
+/* ---------- 통계(GA4) ----------
+   거래처명·금액 같은 사장님 데이터는 절대 보내지 않습니다.
+   어떤 기능을 쓰는지만 이벤트 이름과 구분값으로 남깁니다. 실패해도 앱에는 영향 없음. */
+function track(name, params){
+  try{
+    if(!window.gaReady || !window.gaReady()) return;
+    if(typeof window.gtag !== 'function') return;
+    window.gtag('event', name, params || {});
+  }catch(e){}
+}
 
 var tzFmt = new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year:'numeric', month:'2-digit', day:'2-digit'});
 function todayStr(){ return tzFmt.format(new Date()); }
@@ -1291,6 +1324,7 @@ function go(tab){
   if(tab === 'add') renderRecent();
   if(tab === 'manage') renderManage();
   window.scrollTo(0, 0);
+  track('tab_view', {tab: String(tab)});
 }
 
 /* ---------- 등록 ---------- */
@@ -1317,6 +1351,7 @@ function addJob(){
   renderAll();
   go('home');
   toast('등록 완료 · 총 미수금 ' + won(totalOpen()));
+  track('job_add', {repeat: state.jobs[state.jobs.length - 1].repeat ? 'yes' : 'no'});
 }
 
 /* ---------- 3단계 독촉 ---------- */
@@ -1428,6 +1463,7 @@ function saveSent(){
   }
   persist(); renderAll(); closeSheet(); go('home');
   toast(changed ? ('보낸 기록 저장 · 약속일을 ' + fmtDate(due) + '로 바꿨습니다') : '보낸 기록을 저장했습니다');
+  track('remind_sent_log', {step: String(ui.step), due_changed: changed ? 'yes' : 'no'});
 }
 
 /* ---------- 입금 ---------- */
@@ -1493,6 +1529,7 @@ function payConfirm(id){
   persist(); renderAll(); closeSheet(); go('home');
   toast(n > b ? ('완납 처리 · 초과 입금 ' + wonT(n - b) + ' · 남은 0원')
       : (after === 0 ? ('완납 처리했습니다 · ' + won(j.amount)) : ('입금 ' + won(n) + ' 반영 · 남은 ' + won(after))));
+  track('payment_record', {kind: n > b ? 'over' : (after === 0 ? 'full' : 'partial')});
 }
 
 /* ---------- 약속일 / 이력 ---------- */
@@ -2383,6 +2420,7 @@ function backup(){
   document.body.removeChild(a);
   setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
   toast('백업 파일을 내려받았습니다 · ' + state.jobs.length + '건');
+  track('backup_download');
 }
 function validateBackup(text){
   var obj;
@@ -2514,6 +2552,7 @@ function restoreConfirm(){
   ui.applying = false;
   closeSheet(); renderAll(); renderStorageBanner(); go('home');
   toast('백업에서 현장 ' + state.jobs.length + '건을 복원했습니다');
+  track('backup_restore', {mode: merge ? 'merge' : 'replace'});
 }
 
 /* ---------- 초기화 (2단계) ---------- */
@@ -2617,6 +2656,7 @@ document.addEventListener('click', function(e){
       if(!jc) break;
       copyText(remindText(jc, ui.step)).then(function(ok){
         toast(ok ? '문구를 복사했습니다 · 카톡/문자에 붙여넣으세요' : '복사가 막혔습니다 · 문구를 길게 눌러 복사해 주세요');
+        if(ok) track('remind_copy', {step: String(ui.step)});
       });
       break;
     }
